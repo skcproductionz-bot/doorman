@@ -81,6 +81,7 @@
     },
     "dmg": {
       "title": "Doorman"
-    }
+    },
+    "afterPack": "electron/afterPack.js"
   }
 }
