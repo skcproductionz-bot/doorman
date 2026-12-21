@@ -9,9 +9,16 @@ def _srt_t(s):
     s = float(s); h = int(s // 3600); m = int(s % 3600 // 60); sec = s % 60
     return f"{h:02d}:{m:02d}:{int(sec):02d},{int((sec % 1) * 1000):03d}"
 
+def _py(o):
+    import numpy as np
+    if isinstance(o, np.generic): return o.item()
+    if isinstance(o, np.ndarray): return o.tolist()
+    raise TypeError(type(o))
+
+
 def write_all(out: Path, data: dict) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    (out / "songmap.json").write_text(json.dumps(data, indent=1))
+    (out / "songmap.json").write_text(json.dumps(data, indent=1, default=_py))
     with open(out / "beats.csv", "w", newline="") as f:
         w = csv.writer(f); w.writerow(["beat", "seconds"])
         for i, b in enumerate(data["analysis"]["beats"], 1):
