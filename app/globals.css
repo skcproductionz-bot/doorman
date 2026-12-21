@@ -72,3 +72,4 @@ main>section{animation:pageIn .7s .35s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+.lyin{background:transparent;border:0;border-bottom:1px dashed #2f3b47;color:#e9edf0;font:inherit;padding:2px 0}.lyin:focus{outline:0;border-bottom-color:var(--h)}

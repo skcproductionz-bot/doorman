@@ -75,7 +75,9 @@ function render(node: Node, scope: Scope, key: string): React.ReactNode {
     const pn = RENAME[name] ?? (inSvg && name.includes("-") && !name.startsWith("data-") ? name.replace(/-([a-z])/g, (_, c) => c.toUpperCase()) : name);
     props[pn] = val;
   }
+  if (tag === "textarea" && !("value" in props)) { props.value = interp(el.textContent ?? "", scope); }
   if ((tag === "input" || tag === "textarea") && "value" in props && !props.onChange) props.onChange = () => {};
+  if (tag === "textarea") return React.createElement(tag, props);
   if (VOID.has(tag)) return React.createElement(tag, props);
   return React.createElement(tag, props, ...kids(scope));
 }

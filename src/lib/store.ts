@@ -12,6 +12,7 @@ export type Saved = {
   meaning?: { text: string; status: "unconfirmed" | "confirmed" };
   vision?: Record<string, string>;
   format?: string;
+  ui?: Record<string, unknown>;
   video?: { name: string; status: "reading" | "ready" | "failed"; error?: string };
 };
 
@@ -49,11 +50,13 @@ export function list(): Saved[] {
 }
 
 // Where a project is: the next honest step, derived from what the artist has done.
+const FILMS = ["Short film", "Feature", "Web series", "Documentary"];
 export function stage(s: Saved): { label: string; pct: number; next: string } {
+  if (s.format && FILMS.includes(s.format)) return s.video?.status === "ready" ? { label: "Footage read", pct: 50, next: "Continue your film plan" } : s.video?.status === "reading" ? { label: "Reading footage", pct: 20, next: "Wait while Doorman reads it" } : { label: "Add your footage", pct: 5, next: "Add your footage to begin" };
   if (s.status === "reading") return { label: "Reading your song", pct: 10, next: "Wait a few minutes while Doorman reads it" };
   if (s.status === "failed") return { label: "Reading failed", pct: 0, next: "Upload the song again" };
   if (s.meaning?.status !== "confirmed") return { label: "Check lyrics and meaning", pct: 35, next: "Fix any wrong lyrics, then confirm what the song means" };
-  if (Object.keys(s.vision ?? {}).length < 6) return { label: "Lock your vision", pct: 65, next: "Answer the six vision questions" };
+  if (Object.values(s.vision ?? {}).filter(Boolean).length < 6) return { label: "Lock your vision", pct: 65, next: "Answer the six vision questions" };
   return { label: "Plan ready", pct: 100, next: "Download your plan" };
 }
 
@@ -100,4 +103,10 @@ export function startVideo(id: string, name: string, bytes: Buffer) {
     const m = spawn(py, ["-m", "videomap.cli", "match", path.join(dir, "out", "songmap.json"), path.join(out, "videomap.json"), "--out", path.join(dir, "match.json")], { env });
     m.on("close", () => write({ ...read(id)!, video: { name, status: "ready" } }));
   });
+}
+
+export function createEmpty(name: string, format: string): string {
+  const id = crypto.randomBytes(6).toString("hex");
+  write({ id, name, status: "ready", format });
+  return id;
 }
