@@ -37,3 +37,19 @@ export function startAnalysis(name: string, bytes: Buffer): string {
   });
   return id;
 }
+
+export function list(): Saved[] {
+  try {
+    return fs.readdirSync(DATA).map((d) => read(d)).filter((s): s is Saved => !!s)
+      .sort((a, b) => (fs.statSync(dirOf(b.id)).mtimeMs - fs.statSync(dirOf(a.id)).mtimeMs));
+  } catch { return []; }
+}
+
+// Where a project is: the next honest step, derived from what the artist has done.
+export function stage(s: Saved): { label: string; pct: number; next: string } {
+  if (s.status === "reading") return { label: "Reading your song", pct: 10, next: "Wait a few minutes while Doorman reads it" };
+  if (s.status === "failed") return { label: "Reading failed", pct: 0, next: "Upload the song again" };
+  if (s.meaning?.status !== "confirmed") return { label: "Check lyrics and meaning", pct: 35, next: "Fix any wrong lyrics, then confirm what the song means" };
+  if (Object.keys(s.vision ?? {}).length < 6) return { label: "Lock your vision", pct: 65, next: "Answer the six vision questions" };
+  return { label: "Plan ready", pct: 100, next: "Download your plan" };
+}
