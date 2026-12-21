@@ -21,31 +21,59 @@ function binDir(userData) {
   }
   return dir;
 }
-function findPython() {
-  for (const c of process.platform === "win32" ? ["py", "python"] : ["python3.12", "python3.11", "python3.10", "python3"]) {
-    const r = spawnSync(c, ["-c", "import sys;print(sys.version_info[:2]>=(3,10))"], { encoding: "utf8" });
-    if (r.status === 0 && r.stdout.trim() === "True") return c;
+// Finder starts apps with a short PATH, so also look where Homebrew and python.org put Python.
+const EXTRA_PATH = process.platform === "win32" ? [] : ["/opt/homebrew/bin", "/usr/local/bin", "/Library/Frameworks/Python.framework/Versions/Current/bin"];
+const toolEnv = () => { const e = { ...process.env, PATH: [...EXTRA_PATH, process.env.PATH || ""].join(path.delimiter) }; delete e.PYTHONHOME; delete e.PYTHONPATH; return e; };
+function pythons() {
+  const names = process.platform === "win32" ? ["py", "python"] : ["python3.12", "python3.11", "python3.13", "python3.10", "python3"];
+  const found = [];
+  for (const c of names) {
+    const r = spawnSync(c, ["-c", "import sys;print(sys.version_info[:2]>=(3,10));print(sys.executable)"], { encoding: "utf8", env: toolEnv() });
+    const out = (r.stdout || "").trim().split("\n");
+    if (r.status === 0 && out[0] === "True" && !found.some((f) => f.exe === out[1])) found.push({ cmd: c, exe: out[1] });
   }
-  return null;
+  return found;
 }
-function run(cmd, args, onLine) {
-  return new Promise((res, rej) => { const p = spawn(cmd, args); const f = (d) => onLine && onLine(String(d).trim().split("\n").pop());
-    p.stdout.on("data", f); p.stderr.on("data", f); p.on("close", (c) => (c === 0 ? res() : rej(new Error(cmd + " failed (" + c + ")")))); });
+// Runs a setup command, writes everything it prints to the setup log, and fails with its last lines.
+function run(cmd, args, log, onLine) {
+  return new Promise((res, rej) => {
+    let tail = "";
+    fs.appendFileSync(log, "\n$ " + cmd + " " + args.join(" ") + "\n");
+    const p = spawn(cmd, args, { env: toolEnv() });
+    const f = (d) => { const t = String(d); fs.appendFileSync(log, t); tail = (tail + t).slice(-1500); if (onLine) onLine(t.trim().split("\n").pop()); };
+    p.stdout.on("data", f); p.stderr.on("data", f);
+    p.on("error", (e) => rej(new Error(cmd + " could not start: " + e.message)));
+    p.on("close", (c) => (c === 0 ? res() : rej(new Error(cmd + " failed (" + c + "): " + tail.trim().split("\n").slice(-4).join(" ")))));
+  });
 }
 async function ensureVenv(userData) {
   const venv = path.join(userData, "venv");
   const py = path.join(venv, process.platform === "win32" ? "Scripts" : "bin", process.platform === "win32" ? "python.exe" : "python");
   const done = path.join(venv, ".doorman-ready");
   if (fs.existsSync(done)) return py;
-  const sys = findPython();
-  if (!sys) {
+  const log = path.join(userData, "setup.log");
+  fs.writeFileSync(log, "Doorman setup " + new Date().toISOString() + "\n");
+  const found = pythons();
+  fs.appendFileSync(log, "Python found: " + (found.map((f) => f.cmd + " = " + f.exe).join(", ") || "none") + "\n");
+  if (!found.length) {
     await dialog.showMessageBox({ message: "Doorman needs Python 3.10 or newer once, to read songs and videos.", detail: "Install it from python.org, then open Doorman again.", buttons: ["Open python.org"] });
     shell.openExternal("https://www.python.org/downloads/"); app.quit(); return null;
   }
   say("First launch: setting up Doorman's song and video tools. This takes a few minutes and needs internet.");
-  await run(sys, ["-m", "venv", venv]);
-  await run(py, ["-m", "pip", "install", "--upgrade", "pip"]);
-  await run(py, ["-m", "pip", "install", workerDir], (l) => say("Installing tools...<br><small>" + String(l).slice(0, 90).replace(/</g, "") + "</small>"));
+  // A folder left by an earlier, unfinished setup can make a new one fail, so start clean.
+  // If one Python can't make the tools folder, try the next one.
+  let made = null; const errs = [];
+  for (const f of found) {
+    fs.rmSync(venv, { recursive: true, force: true });
+    try { await run(f.exe, ["-m", "venv", venv], log); made = f; break; } catch (e) { errs.push(e.message); }
+  }
+  if (!made) throw new Error(errs.join(" | ") + " (full log: " + log + ")");
+  try {
+    await run(py, ["-m", "pip", "install", "--upgrade", "pip"], log);
+    // Install from a copy: the app's own folder may not be writable, and pip writes build files next to the source.
+    const src = path.join(userData, "worker-src"); fs.rmSync(src, { recursive: true, force: true }); fs.cpSync(workerDir, src, { recursive: true });
+    await run(py, ["-m", "pip", "install", src], log, (l) => say("Installing tools...<br><small>" + String(l).slice(0, 90).replace(/</g, "") + "</small>"));
+  } catch (e) { throw new Error(e.message + " (full log: " + log + ")"); }
   fs.writeFileSync(done, "ok"); return py;
 }
 const freePort = () => new Promise((r) => { const s = net.createServer().listen(0, () => { const p = s.address().port; s.close(() => r(p)); }); });
@@ -65,7 +93,7 @@ async function start() {
     server.on("exit", (c) => { if (c) say("Doorman stopped unexpectedly (code " + c + ")."); });
     for (let i = 0; i < 60; i++) { try { const r = await fetch(`http://127.0.0.1:${port}/`); if (r.ok) break; } catch {} await new Promise((r) => setTimeout(r, 500)); }
     win.loadURL(`http://127.0.0.1:${port}/`);
-  } catch (e) { say("Setup failed: " + String(e.message).replace(/</g, "")); }
+  } catch (e) { say("Setup failed: " + String(e.message).replace(/&/g, "&amp;").replace(/</g, "&lt;")); }
 }
 app.whenReady().then(start);
 app.on("window-all-closed", () => app.quit());
