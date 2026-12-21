@@ -46,6 +46,35 @@ function run(cmd, args, log, onLine) {
     p.on("close", (c) => (c === 0 ? res() : rej(new Error(cmd + " failed (" + c + "): " + tail.trim().split("\n").slice(-4).join(" ")))));
   });
 }
+// Downloads with curl, which ships with macOS and Windows 10+ and follows the system's proxy settings.
+const download = (url, file, log) => run("curl", ["-fsSL", "--retry", "3", "-o", file, url], log);
+// Adds pip to a tools folder made without it: fetch pip's own wheel from PyPI and let it install itself.
+async function bootstrapPip(py, userData, log) {
+  const info = path.join(userData, "pip-release.json");
+  await download("https://pypi.org/pypi/pip/json", info, log);
+  const whl = (JSON.parse(fs.readFileSync(info, "utf8")).urls || []).find((u) => u.packagetype === "bdist_wheel");
+  if (!whl) throw new Error("PyPI listed no pip wheel");
+  const file = path.join(userData, whl.filename);
+  await download(whl.url, file, log);
+  await run(py, [path.join(file, "pip"), "install", "--no-index", file], log);
+}
+// Last resort: a self-contained Python from python-build-standalone (the builds uv uses), kept in the app's data folder.
+async function standalonePython(userData, log) {
+  const arch = process.arch === "arm64" ? "aarch64" : "x86_64";
+  const plat = process.platform === "darwin" ? "apple-darwin" : "unknown-linux-gnu";
+  const dir = path.join(userData, "python"); const exe = path.join(dir, "python", "bin", "python3");
+  if (fs.existsSync(exe)) return exe;
+  const info = path.join(userData, "python-release.json");
+  await download("https://api.github.com/repos/astral-sh/python-build-standalone/releases/latest", info, log);
+  const re = new RegExp("^cpython-3\\.12\\.\\d+\\+\\d+-" + arch + "-" + plat + "-install_only\\.tar\\.gz$");
+  const asset = (JSON.parse(fs.readFileSync(info, "utf8")).assets || []).find((x) => re.test(x.name));
+  if (!asset) throw new Error("No standalone Python 3.12 found for " + arch + "-" + plat);
+  const tgz = path.join(userData, "python.tar.gz");
+  await download(asset.browser_download_url, tgz, log);
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  await run("tar", ["-xzf", tgz, "-C", dir], log); fs.rmSync(tgz, { force: true });
+  return exe;
+}
 async function ensureVenv(userData) {
   const venv = path.join(userData, "venv");
   const py = path.join(venv, process.platform === "win32" ? "Scripts" : "bin", process.platform === "win32" ? "python.exe" : "python");
@@ -55,20 +84,27 @@ async function ensureVenv(userData) {
   fs.writeFileSync(log, "Doorman setup " + new Date().toISOString() + "\n");
   const found = pythons();
   fs.appendFileSync(log, "Python found: " + (found.map((f) => f.cmd + " = " + f.exe).join(", ") || "none") + "\n");
-  if (!found.length) {
+  if (!found.length && process.platform === "win32") {
     await dialog.showMessageBox({ message: "Doorman needs Python 3.10 or newer once, to read songs and videos.", detail: "Install it from python.org, then open Doorman again.", buttons: ["Open python.org"] });
     shell.openExternal("https://www.python.org/downloads/"); app.quit(); return null;
   }
   say("First launch: setting up Doorman's song and video tools. This takes a few minutes and needs internet.");
-  // A folder left by an earlier, unfinished setup can make a new one fail, so start clean.
-  // If one Python can't make the tools folder, try the next one.
-  let made = null; const errs = [];
-  for (const f of found) {
-    fs.rmSync(venv, { recursive: true, force: true });
-    try { await run(f.exe, ["-m", "venv", venv], log); made = f; break; } catch (e) { errs.push(e.message); }
+  const errs = [];
+  // Make the tools folder with one Python. A folder left by an earlier, unfinished setup can break this, so start clean.
+  // Some Pythons can make the folder but not set up pip inside it (ensurepip fails); then add pip with pypa's installer.
+  const tryMake = async (exe) => {
+    try { fs.rmSync(venv, { recursive: true, force: true }); await run(exe, ["-m", "venv", venv], log); return true; } catch (e) { errs.push(e.message); }
+    try { fs.rmSync(venv, { recursive: true, force: true }); await run(exe, ["-m", "venv", "--without-pip", venv], log); await bootstrapPip(py, userData, log); return true; } catch (e) { errs.push(e.message); }
+    return false;
+  };
+  let made = false;
+  for (const f of found) if ((made = await tryMake(f.exe))) break;
+  if (!made && process.platform !== "win32") {
+    try { say("Downloading a private copy of Python for Doorman (about 30 MB)..."); made = await tryMake(await standalonePython(userData, log)); } catch (e) { errs.push(e.message); }
   }
-  if (!made) throw new Error(errs.join(" | ") + " (full log: " + log + ")");
+  if (!made) throw new Error(errs.slice(-3).join(" | ") + " (full log: " + log + ")");
   try {
+    say("Installing Doorman's song and video tools. This takes a few minutes and needs internet.");
     await run(py, ["-m", "pip", "install", "--upgrade", "pip"], log);
     // Install from a copy: the app's own folder may not be writable, and pip writes build files next to the source.
     const src = path.join(userData, "worker-src"); fs.rmSync(src, { recursive: true, force: true }); fs.cpSync(workerDir, src, { recursive: true });
