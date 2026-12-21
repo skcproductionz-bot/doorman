@@ -12,7 +12,7 @@ const AREAS = [
 ];
 const TW = [["8%","12%","#fff"],["22%","70%","#8fe6ff"],["35%","25%","#ff7ad9"],["48%","82%","#ffd84a"],["61%","14%","#fff"],["74%","60%","#7dffb0"],["88%","30%","#c9a0ff"],["93%","78%","#fff"]];
 
-export default function Shell({ children, name }: { children: ReactNode; name: string }) {
+export default function Shell({ children, name, avatar }: { children: ReactNode; name: string; avatar?: string }) {
   const path = usePathname();
   const cur = path === "/" ? "home" : path.startsWith("/projects") || path.startsWith("/song") || path.startsWith("/new") ? "projects" : path.startsWith("/profile") ? "profile" : "home";
   const hue = AREAS.find((a) => a.key === cur)!.hue;
@@ -49,7 +49,7 @@ export default function Shell({ children, name }: { children: ReactNode; name: s
             </Link>))}
         </nav>
         <Link href="/profile" className="nv" aria-current={cur === "profile" ? "page" : undefined} style={{ marginTop: "auto" }}>
-          <span style={{ flex: "none", width: 34, height: 34, borderRadius: "50%", background: "conic-gradient(#ff7ad9,#8fe6ff,#ffd84a,#7dffb0,#ff7ad9)", display: "flex", alignItems: "center", justifyContent: "center", color: "#07080a", fontWeight: 800 }}>{initial}</span>
+          <span style={{ flex: "none", width: 34, height: 34, borderRadius: "50%", background: avatar ? `url(${avatar}) center/cover` : "conic-gradient(#ff7ad9,#8fe6ff,#ffd84a,#7dffb0,#ff7ad9)", display: "flex", alignItems: "center", justifyContent: "center", color: "#07080a", fontWeight: 800 }}>{!avatar && initial}</span>
           <span style={{ display: "flex", flexDirection: "column" }}><span style={{ fontWeight: 500 }}>{name || "Your profile"}</span><span style={{ fontSize: 12, color: "#93a0ab" }}>Profile</span></span>
         </Link>
       </aside>

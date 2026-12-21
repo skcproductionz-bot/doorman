@@ -57,10 +57,10 @@ export function stage(s: Saved): { label: string; pct: number; next: string } {
   return { label: "Plan ready", pct: 100, next: "Download your plan" };
 }
 
-export type Profile = { name: string; bio: string; roles: string[]; city: string; links: Record<string, string> };
+export type Profile = { name: string; bio: string; roles: string[]; city: string; links: Record<string, string>; avatar?: string };
 const PF = () => path.join(DATA, "profile.json");
 export function readProfile(): Profile {
-  try { return JSON.parse(fs.readFileSync(PF(), "utf8")); } catch { return { name: "", bio: "", roles: [], city: "", links: {} }; }
+  try { return JSON.parse(fs.readFileSync(PF(), "utf8")); } catch { return { name: "", bio: "", roles: [], city: "", links: {}, avatar: "" }; }
 }
 export function writeProfile(p: Profile) { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(PF(), JSON.stringify(p, null, 1)); }
 
@@ -68,6 +68,7 @@ export function writeProfile(p: Profile) { fs.mkdirSync(DATA, { recursive: true 
 export function visibility(p: Profile, projects: Saved[]) {
   const done = projects.filter((s) => stage(s).pct === 100).length;
   const boosts = [
+    { label: "Add a profile photo", pts: 5, ok: !!p.avatar },
     { label: "Add your name", pts: 10, ok: !!p.name.trim() },
     { label: "Write a bio of 20+ characters", pts: 15, ok: p.bio.trim().length >= 20 },
     { label: "Pick at least one role", pts: 10, ok: p.roles.length > 0 },

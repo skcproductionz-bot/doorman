@@ -30,7 +30,7 @@ export default function Home() {
           </div>
         </div>
         <div className="orbit" aria-hidden="true"><i className="o1"><b style={{ color: "#ff453a", background: "#ff453a" }} /></i><i className="o2"><b style={{ color: "#ffb454", background: "#ffb454" }} /></i><i className="o3"><b style={{ color: "#7dffb0", background: "#7dffb0" }} /></i>
-          <div className="core" style={{ background: "conic-gradient(#ff7ad9,#8fe6ff,#ffd84a,#7dffb0,#ff7ad9)" }}>{initials}</div></div>
+          <div className="core" style={{ background: p.avatar ? `url(${p.avatar}) center/cover` : "conic-gradient(#ff7ad9,#8fe6ff,#ffd84a,#7dffb0,#ff7ad9)" }}>{!p.avatar && initials}</div></div>
       </div>
     </div>
     {all.length === 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 12 }}>
