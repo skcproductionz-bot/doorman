@@ -53,3 +53,26 @@ export function stage(s: Saved): { label: string; pct: number; next: string } {
   if (Object.keys(s.vision ?? {}).length < 6) return { label: "Lock your vision", pct: 65, next: "Answer the six vision questions" };
   return { label: "Plan ready", pct: 100, next: "Download your plan" };
 }
+
+export type Profile = { name: string; bio: string; roles: string[]; city: string; links: Record<string, string> };
+const PF = () => path.join(DATA, "profile.json");
+export function readProfile(): Profile {
+  try { return JSON.parse(fs.readFileSync(PF(), "utf8")); } catch { return { name: "", bio: "", roles: [], city: "", links: {} }; }
+}
+export function writeProfile(p: Profile) { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(PF(), JSON.stringify(p, null, 1)); }
+
+// Visibility score: only things Doorman can honestly see. Each boost is a concrete action.
+export function visibility(p: Profile, projects: Saved[]) {
+  const done = projects.filter((s) => stage(s).pct === 100).length;
+  const boosts = [
+    { label: "Add your name", pts: 10, ok: !!p.name.trim() },
+    { label: "Write a bio of 20+ characters", pts: 15, ok: p.bio.trim().length >= 20 },
+    { label: "Pick at least one role", pts: 10, ok: p.roles.length > 0 },
+    { label: "Add your city", pts: 5, ok: !!p.city.trim() },
+    { label: "Link Spotify, Apple Music or YouTube", pts: 20, ok: ["spotify", "apple", "youtube"].some((k) => p.links[k]?.trim()) },
+    { label: "Link Instagram or TikTok", pts: 10, ok: ["instagram", "tiktok"].some((k) => p.links[k]?.trim()) },
+    { label: "Add your first project", pts: 10, ok: projects.length > 0 },
+    { label: "Finish a plan", pts: 20, ok: done > 0 },
+  ];
+  return { score: boosts.filter((b) => b.ok).reduce((a, b) => a + b.pts, 0), boosts };
+}

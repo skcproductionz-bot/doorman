@@ -13,7 +13,7 @@ brew install ffmpeg python@3.11
 cd worker
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -e .
-songmap analyze ~/Music/RX2.wav --out ~/Doorman/rx2
+songmap analyze ~/Music/my-song.wav --out ~/Doorman/my-song
 ```
 
 The first run downloads models (about 2 GB). Lyrics are a starting point: the artist corrects them, and the meaning read is always labeled as interpretation.

@@ -1,6 +1,6 @@
 # Doorman MVP build plan
 
-Goal: prove the core promise on one real song (RX2). One song in, real lyrics and a meaning guess, the user confirms, then a plan. Nothing else.
+Goal: prove the core promise on one real song. One song in, real lyrics and a meaning guess, the user confirms, then a plan. Nothing else.
 
 ## Slice 1: song in
 Upload one audio file (wav, mp3, m4a). Store it privately. Show length. No account needed yet.
@@ -21,7 +21,7 @@ The videomap worker reads uploaded footage: scene cuts, motion, light, sharpness
 Film layout, profile, accounts, payments, distributor and Spotify connections, desktop and native phone apps, animations beyond the basics.
 
 ## Needs from SKC
-Done: RX2 audio, repo, budget (keep it free), hours (unlimited). Still useful: a short real video clip to test videomap, and the original songmap code if it is on SKC's Mac.
+Done: repo, budget (keep it free), hours (unlimited). Still useful: a short real video clip to test videomap, and the original songmap code if it is on SKC's Mac.
 
 ## Open questions
 Accounts and storage provider; privacy terms before any other user uploads music.

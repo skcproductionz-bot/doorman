@@ -1,0 +1,30 @@
+@property --p { syntax: "<number>"; initial-value: 0; inherits: false; }
+body { background: #0b0b10; color: #f1efe9; font-family: system-ui, sans-serif; margin: 0; display: flex; min-height: 100vh; position: relative; }
+body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background: radial-gradient(40% 40% at 20% 20%, #e6a23c33, transparent), radial-gradient(40% 40% at 80% 30%, #b4060633, transparent), radial-gradient(40% 40% at 50% 90%, #03665433, transparent);
+  animation: aurora 22s ease-in-out infinite alternate; }
+@keyframes aurora { to { transform: translate(4%, -3%) scale(1.08) rotate(3deg); } }
+@keyframes pageIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes hop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-9px) scale(1.12); } 60% { transform: translateY(0) scale(.96); } 100% { transform: none; } }
+@keyframes shine { to { transform: translateX(260%) skewX(-20deg); } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+main > * { animation: pageIn .5s cubic-bezier(.2,.8,.2,1) both; }
+.card { background: #16161dcc; backdrop-filter: blur(6px); border-radius: 14px; padding: 18px; margin: 16px 0; transition: transform .2s, box-shadow .2s; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px #0008; }
+.logo:hover { animation: hop .6s; }
+.side a { transition: background .2s, transform .2s; } .side a:hover { background: #ffffff12; transform: translateX(3px); }
+.pri { position: relative; overflow: hidden; background: #e6a23c; color: #000; border: 0; border-radius: 10px; padding: 10px 18px; font-weight: 600; cursor: pointer; }
+.pri::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: #fff6; transform: skewX(-20deg); }
+.pri:hover::after { animation: shine .7s; }
+.chip { margin: 0 8px 6px 0; padding: 6px 12px; border-radius: 20px; border: 1px solid #555; background: transparent; color: inherit; cursor: pointer; transition: transform .15s; }
+.chip:hover { transform: scale(1.06); } .chip.on { background: #e6a23c; color: #000; animation: pop .25s; }
+label { display: block; margin: 10px 0; font-size: 14px; opacity: .9; }
+input, textarea { display: block; width: 100%; box-sizing: border-box; background: #0b0b10; color: inherit; border: 1px solid #333; border-radius: 8px; padding: 8px; font: inherit; margin-top: 4px; }
+textarea { min-height: 80px; }
+.ring { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; font-weight: 700;
+  background: conic-gradient(#e6a23c calc(var(--p) * 1%), #2a2a33 0); animation: fill 1.2s ease-out both; position: relative; }
+.ring::before { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: #0b0b10; } .ring span { position: relative; }
+@keyframes fill { from { --p: 0; } }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.steps > div { background: #16161dcc; border-radius: 14px; padding: 16px; animation: pop .5s both; } .steps > div:nth-child(2) { animation-delay: .12s; } .steps > div:nth-child(3) { animation-delay: .24s; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
