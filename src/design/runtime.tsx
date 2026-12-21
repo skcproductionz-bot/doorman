@@ -1,13 +1,14 @@
 "use client";
 // A small React renderer for the Doorman design file's template language:
-// <sc-if value>, <sc-for list as>, {{path}} holes, onClick/onInput handlers.
+// <sc-if value>, <sc-for list as>, {{path}} holes, onClick/onInput/onError handlers.
 import React, { useEffect, useMemo, useReducer, useRef } from "react";
 import template from "./template.html";
 import makeComponent from "./logic";
 
 type Scope = Record<string, unknown>[];
-const BOOL = new Set(["disabled", "hidden", "checked", "selected", "required", "multiple", "readonly", "autofocus"]);
-const RENAME: Record<string, string> = { class: "className", for: "htmlFor", tabindex: "tabIndex", maxlength: "maxLength", readonly: "readOnly", autocomplete: "autoComplete", autofocus: "autoFocus", colspan: "colSpan", rowspan: "rowSpan", viewbox: "viewBox" };
+const BOOL = new Set(["disabled", "hidden", "checked", "selected", "required", "multiple", "readonly", "autofocus", "controls", "playsinline", "loop", "muted"]);
+const RENAME: Record<string, string> = { class: "className", for: "htmlFor", tabindex: "tabIndex", maxlength: "maxLength", readonly: "readOnly", autocomplete: "autoComplete", autofocus: "autoFocus", colspan: "colSpan", rowspan: "rowSpan", viewbox: "viewBox", playsinline: "playsInline" };
+const EVENTS: Record<string, string> = { onclick: "onClick", oninput: "onInput", onerror: "onError" };
 const SVG = new Set(["svg", "circle", "path", "g", "line", "rect", "text", "defs", "linearGradient", "stop", "polygon", "polyline", "ellipse"]);
 const VOID = new Set(["input", "br", "img", "hr", "meta", "link"]);
 const HOLE = /\{\{\s*([\w.]+)\s*\}\}/g;
@@ -61,9 +62,9 @@ function render(node: Node, scope: Scope, key: string): React.ReactNode {
   for (const a of Array.from(el.attributes)) {
     const name = a.name; if (name.startsWith("hint-") || name.startsWith("data-dc")) continue;
     const raw = a.value; const m = WHOLE.exec(raw);
-    if (name === "onclick" || name === "oninput") {
+    if (name in EVENTS) {
       const fn = m ? lookup(m[1], scope) : undefined;
-      if (typeof fn === "function") props[name === "onclick" ? "onClick" : "onInput"] = (e: unknown) => (fn as (e: unknown) => void)(e);
+      if (typeof fn === "function") props[EVENTS[name]] = (e: unknown) => (fn as (e: unknown) => void)(e);
       continue;
     }
     if (name === "style") { props.style = parseStyle(interp(raw, scope)); continue; }

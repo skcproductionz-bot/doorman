@@ -53,7 +53,9 @@ const freePort = () => new Promise((r) => { const s = net.createServer().listen(
 async function start() {
   const userData = app.getPath("userData");
   win = new BrowserWindow({ width: 1320, height: 860, backgroundColor: "#07080a", title: "Doorman", titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default" });
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });
+  // Links to outside sites (official pages for Spotify for Artists, DistroKid and so on) open in the system browser.
+  // Only https pages are handed over; anything else is ignored.
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); return { action: "deny" }; });
   say("Opening Doorman...");
   try {
     const bins = binDir(userData); const py = await ensureVenv(userData); if (!py) return;

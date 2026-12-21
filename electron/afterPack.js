@@ -5,6 +5,10 @@ exports.default = async function (ctx) {
     ? path.join(ctx.appOutDir, ctx.packager.appInfo.productFilename + ".app", "Contents", "Resources")
     : path.join(ctx.appOutDir, "resources");
   const from = path.join(__dirname, "..", ".next", "standalone", "node_modules");
-  fs.cpSync(from, path.join(res, "server", "node_modules"), { recursive: true });
+  const to = path.join(res, "server", "node_modules");
+  // electron-builder may already have copied part of this folder. Copying on top of it fails on the Mac build
+  // (cp returned EEXIST), so clear it first and copy the whole folder once.
+  fs.rmSync(to, { recursive: true, force: true });
+  fs.cpSync(from, to, { recursive: true, dereference: true });
   console.log("afterPack: copied server node_modules");
 };

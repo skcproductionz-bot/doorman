@@ -96,7 +96,9 @@ export function readJson(id: string, ...parts: string[]) {
 
 // Runs our own videomap worker on footage, then pairs shots with song sections.
 export function startVideo(id: string, name: string, bytes: Buffer) {
-  const dir = dirOf(id); const file = path.join(dir, "footage" + (path.extname(name) || ".mp4"));
+  const dir = dirOf(id); const file = path.join(dir, "footage" + (path.extname(name) || ".mp4").toLowerCase());
+  // Replacing footage: drop the old file first so the player never shows the previous clip.
+  for (const n of fs.readdirSync(dir)) if (n.startsWith("footage.")) fs.rmSync(path.join(dir, n), { force: true });
   fs.writeFileSync(file, bytes);
   const s0 = read(id)!; write({ ...s0, video: { name, status: "reading" } });
   const py = process.env.DOORMAN_PY || "python3"; const env = { ...process.env, PYTHONPATH: (process.env.DOORMAN_WORKER || path.join(process.cwd(), "worker")) };
@@ -115,4 +117,12 @@ export function createEmpty(name: string, format: string): string {
   const id = crypto.randomBytes(6).toString("hex");
   write({ id, name, status: "ready", format });
   return id;
+}
+
+// Which of the artist's own files are saved for this project, so the app can offer to play them.
+export function media(id: string): { song: string | null; footage: string | null } {
+  let names: string[] = [];
+  try { names = fs.readdirSync(dirOf(id)); } catch { /* no folder yet */ }
+  const find = (base: string) => names.find((n) => n.startsWith(base + ".")) ?? null;
+  return { song: find("song"), footage: find("footage") };
 }
