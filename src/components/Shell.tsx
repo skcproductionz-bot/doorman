@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { fmt } from "@/lib/formats";
+import motifs from "@/lib/motifs.json";
 
 const AREAS = [
   { href: "/", key: "home", label: "Home", sub: "Your next best step", ch: "H", hue: "#8fe6ff" },
@@ -14,22 +16,24 @@ export default function Shell({ children, name }: { children: ReactNode; name: s
   const path = usePathname();
   const cur = path === "/" ? "home" : path.startsWith("/projects") || path.startsWith("/song") || path.startsWith("/new") ? "projects" : path.startsWith("/profile") ? "profile" : "home";
   const hue = AREAS.find((a) => a.key === cur)!.hue;
-  const [wipe, setWipe] = useState<{ k: number; label: string; home: boolean } | null>(null);
+  const [wipe, setWipe] = useState<{ k: number; label: string; home: boolean; motif: string; hue: string } | null>(null);
   const prev = useRef(path);
   useEffect(() => {
     if (prev.current === path) return;
     const goingHome = path === "/";
     prev.current = path;
-    setWipe({ k: Date.now(), label: goingHome ? "Doorman" : AREAS.find((a) => a.key === cur)?.label ?? "", home: goingHome });
+    const inProj = path.startsWith("/song") || path.startsWith("/new");
+    const F = fmt(typeof localStorage !== "undefined" ? localStorage.getItem("doorman.fmt") ?? undefined : undefined);
+    setWipe({ k: Date.now(), label: goingHome ? "Doorman" : inProj ? F.label : AREAS.find((a) => a.key === cur)?.label ?? "", home: goingHome, motif: inProj ? F.wipe : "m_" + cur, hue: inProj ? F.hue : hue });
     const t = setTimeout(() => setWipe(null), goingHome ? 1600 : 900);
     return () => clearTimeout(t);
-  }, [path, cur]);
+  }, [path, cur, hue]);
   const initial = (name || "?")[0].toUpperCase();
   return (
     <div className="shell" style={{ ["--h" as string]: hue }}>
       {wipe && (wipe.home
         ? <div key={wipe.k} className="hw" aria-hidden="true"><div className="hl"><div className="hd" /></div><b>Doorman</b></div>
-        : <div key={wipe.k} className="wipe" aria-hidden="true"><span>{wipe.label}</span></div>)}
+        : <div key={wipe.k} className="wipe" aria-hidden="true" style={{ ["--h" as string]: wipe.hue }}><div dangerouslySetInnerHTML={{ __html: (motifs.wipe as Record<string, string>)[wipe.motif] ?? "" }} /><span>{wipe.label}</span></div>)}
       <aside style={{ position: "sticky", top: 0, alignSelf: "flex-start", height: "100vh", overflowY: "auto", flex: "1 1 262px", maxWidth: 300, background: "#0a0c0f", borderRight: "1px solid #1b222a", padding: "24px 18px", display: "flex", flexDirection: "column", gap: 20 }}>
         <Link href="/" aria-label="Doorman, go to Home" style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div className="pulse" style={{ width: 30, height: 30, borderRadius: 9, border: "2px solid var(--h)", position: "relative" }}>

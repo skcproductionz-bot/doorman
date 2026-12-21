@@ -1,5 +1,7 @@
 "use client";
 import { use, useEffect, useRef, useState } from "react";
+import { fmt } from "@/lib/formats";
+import motifs from "@/lib/motifs.json";
 
 type Line = { start: number; end: number; text: string; check?: boolean };
 type Sec = { start: number; end: number; bars: number; energy: number };
@@ -23,6 +25,7 @@ export default function Song({ params }: { params: Promise<{ id: string }> }) {
   const [vision, setVision] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
   const [party, setParty] = useState(false);
+  const F = fmt(s?.format);
 
   const first = useRef(false);
   useEffect(() => {
@@ -54,8 +57,9 @@ export default function Song({ params }: { params: Promise<{ id: string }> }) {
   const doc = `Plan for ${s.name}\n${a.tempo_bpm} BPM, ${a.key}\nMeaning (confirmed by the artist): ${meaning}\nPace: ${vision.pace}. Mood: ${vision.mood}.\n\n${plan}\n`;
 
   return (
-    <div>
-      {party && <div className="party" onClick={() => setParty(false)}>{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ left: (i * 37) % 100 + "%", background: ["#e6a23c", "#b40606", "#036654", "#f1efe9"][i % 4], animationDelay: (i % 9) * 0.08 + "s" }} />)}<div className="msg">Plan ready.<small>Your song has a direction now.</small></div></div>}
+    <div style={{ ["--h" as string]: F.hue, display: "flex", flexDirection: "column", gap: 16 }}>
+      {party && <div className="cel" role="status" onClick={() => setParty(false)}><div className="ring" /><div className="ring" style={{ animationDelay: ".25s" }} /><div dangerouslySetInnerHTML={{ __html: (motifs.cel as Record<string, string>)[F.cel] }} /><div style={{ position: "relative", font: "800 56px Syne,sans-serif", textAlign: "center", textShadow: "0 0 40px var(--h)" }}>{F.title}</div><div style={{ position: "relative", color: "#93a0ab" }}>{F.sub}</div></div>}
+      <div style={{ font: "500 12px 'JetBrains Mono',monospace", letterSpacing: 2, color: "var(--h)" }}>{F.label.toUpperCase()}</div>
       <h1 style={{ margin: 0, fontFamily: "Syne,sans-serif", fontWeight: 800, fontSize: 40 }}>{s.name}</h1>
       <p style={{ opacity: 0.7, marginTop: 0 }}>{t(a.duration)} · {Math.round(a.tempo_bpm)} BPM · {a.key} · {s.loudness?.integrated_lufs} LUFS</p>
 
@@ -102,7 +106,7 @@ export default function Song({ params }: { params: Promise<{ id: string }> }) {
 
       <section className="card"><h2>6. Plan</h2>
         {!ready ? <p style={{ opacity: 0.7 }}>Confirm the meaning and answer all six questions to see your plan.</p> : <>
-          {!party && <button className="pri" onClick={() => setParty(true)} style={{ marginBottom: 12 }}>Celebrate</button>}
+          {!party && <button className="pri" onClick={() => { setParty(true); setTimeout(() => setParty(false), 3600); }} style={{ marginBottom: 12 }}>Celebrate</button>}
           <pre style={{ whiteSpace: "pre-wrap", font: "inherit" }}>{doc}</pre>
           <a download={`${s.name}-plan.txt`} href={"data:text/plain;charset=utf-8," + encodeURIComponent(doc)}>Download plan</a></>}
       </section>

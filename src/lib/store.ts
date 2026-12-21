@@ -11,6 +11,7 @@ export type Saved = {
   lines?: { start: number; end: number; text: string; check?: boolean }[];
   meaning?: { text: string; status: "unconfirmed" | "confirmed" };
   vision?: Record<string, string>;
+  format?: string;
   video?: { name: string; status: "reading" | "ready" | "failed"; error?: string };
 };
 
@@ -23,18 +24,19 @@ export function songmap(id: string) {
 }
 
 // Runs our own songmap worker (open models, no paid service) in the background.
-export function startAnalysis(name: string, bytes: Buffer): string {
+export function startAnalysis(name: string, bytes: Buffer, format = "Single"): string {
   const id = crypto.randomBytes(6).toString("hex");
   const dir = dirOf(id); fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, "song" + (path.extname(name) || ".mp3")); fs.writeFileSync(file, bytes);
-  write({ id, name, status: "reading" });
+  write({ id, name, status: "reading", format });
   const py = process.env.DOORMAN_PY || "python3";
   const worker = path.join(process.cwd(), "worker");
   const p = spawn(py, ["-m", "songmap.cli", "analyze", file, "--out", path.join(dir, "out")], { env: { ...process.env, PYTHONPATH: worker } });
   let err = ""; p.stderr.on("data", (d) => (err += d)); 
   p.on("close", (code) => {
     const sm = songmap(id);
-    write(code === 0 && sm ? { id, name, status: "ready", lines: sm.lyrics.lines } : { id, name, status: "failed", error: err.slice(-400) });
+    const f = read(id)?.format ?? format;
+    write(code === 0 && sm ? { id, name, status: "ready", format: f, lines: sm.lyrics.lines } : { id, name, status: "failed", format: f, error: err.slice(-400) });
   });
   return id;
 }
