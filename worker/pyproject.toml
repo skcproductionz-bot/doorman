@@ -10,3 +10,6 @@ beats = ["beat_this"]
 [project.scripts]
 songmap = "songmap.cli:main"
 videomap = "videomap.cli:main"
+
+[tool.setuptools]
+packages = ["songmap", "videomap"]
