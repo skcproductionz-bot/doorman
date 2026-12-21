@@ -1,5 +1,5 @@
 "use client";
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 
 type Line = { start: number; end: number; text: string; check?: boolean };
 type Sec = { start: number; end: number; bars: number; energy: number };
@@ -22,14 +22,16 @@ export default function Song({ params }: { params: Promise<{ id: string }> }) {
   const [meaning, setMeaning] = useState(""); const [confirmed, setConfirmed] = useState(false);
   const [vision, setVision] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
+  const [party, setParty] = useState(false);
 
+  const first = useRef(false);
   useEffect(() => {
     let stop = false;
     const tick = async () => {
       const d = await (await fetch("/api/songs/" + id)).json();
       if (stop) return; setS(d);
-      if (d.status === "ready") { setLines(d.lines ?? []); setMeaning(d.meaning?.text ?? ""); setConfirmed(d.meaning?.status === "confirmed"); setVision(d.vision ?? {}); setLoaded(true); }
-      else if (d.status === "reading") setTimeout(tick, 4000);
+      if (d.status === "ready") { setS(d); if (!first.current) { first.current = true; setLines(d.lines ?? []); setMeaning(d.meaning?.text ?? ""); setConfirmed(d.meaning?.status === "confirmed"); setVision(d.vision ?? {}); setLoaded(true); } }
+      if (d.status === "reading" || d.video?.status === "reading") setTimeout(tick, 4000);
     };
     tick(); return () => { stop = true; };
   }, [id]);
@@ -53,6 +55,7 @@ export default function Song({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div>
+      {party && <div className="party" onClick={() => setParty(false)}>{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ left: (i * 37) % 100 + "%", background: ["#e6a23c", "#b40606", "#036654", "#f1efe9"][i % 4], animationDelay: (i % 9) * 0.08 + "s" }} />)}<div className="msg">Plan ready.<small>Your song has a direction now.</small></div></div>}
       <h1 style={{ marginBottom: 4 }}>{s.name}</h1>
       <p style={{ opacity: 0.7, marginTop: 0 }}>{t(a.duration)} · {Math.round(a.tempo_bpm)} BPM · {a.key} · {s.loudness?.integrated_lufs} LUFS</p>
 
@@ -83,8 +86,23 @@ export default function Song({ params }: { params: Promise<{ id: string }> }) {
             style={{ marginRight: 8, marginBottom: 6, padding: "6px 12px", borderRadius: 20, border: "1px solid #555", background: vision[k] === o ? "#e6a23c" : "transparent", color: vision[k] === o ? "#000" : "inherit", cursor: "pointer" }}>{o}</button>)}</div>)}
       </section>
 
-      <section style={card}><h2>5. Plan</h2>
+      <section className="card"><h2>5. Your footage</h2>
+        {s.video?.status === "reading" && <p>Reading {s.video.name}: finding cuts, motion, light and colors...</p>}
+        {s.video?.status === "failed" && <p style={{ color: "#ff8a8a" }}>Could not read the video. {s.video.error}</p>}
+        {s.video?.status !== "reading" && <label className="pri" style={{ display: "inline-block", cursor: "pointer" }}>{s.shots ? "Replace footage" : "Add a video"}
+          <input type="file" accept="video/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; const fd = new FormData(); fd.append("video", f); await fetch("/api/songs/" + id + "/video", { method: "POST", body: fd }); location.reload(); }} /></label>}
+        {s.shots && <>
+          <p style={{ opacity: 0.7 }}>{s.shots.length} shot{s.shots.length > 1 ? "s" : ""} found. Tags are hints from a model, not facts.</p>
+          {s.shots.map((x: any) => <div key={x.id} style={{ display: "flex", gap: 10, margin: "6px 0", flexWrap: "wrap" }}>
+            <b>#{x.id}</b><span>{t(x.start)} to {t(x.end)}</span><span style={{ opacity: 0.7 }}>motion {x.motion}</span>
+            {x.flags?.map((f: string) => <span key={f} style={{ color: "#ffb86b" }}>{f}</span>)}</div>)}
+          {s.match?.length > 0 && <><h3>Which shots fit which section</h3>{s.match.map((m: any, i: number) => <div key={i} style={{ margin: "6px 0" }}>Section {i + 1}: {m.covered ? "shots " + m.candidate_shots.join(", ") : "no good shot yet, needs new footage"}</div>)}</>}
+        </>}
+      </section>
+
+      <section style={card}><h2>6. Plan</h2>
         {!ready ? <p style={{ opacity: 0.7 }}>Confirm the meaning and answer all six questions to see your plan.</p> : <>
+          {!party && <button className="pri" onClick={() => setParty(true)} style={{ marginBottom: 12 }}>Celebrate</button>}
           <pre style={{ whiteSpace: "pre-wrap", font: "inherit" }}>{doc}</pre>
           <a download={`${s.name}-plan.txt`} href={"data:text/plain;charset=utf-8," + encodeURIComponent(doc)}>Download plan</a></>}
       </section>

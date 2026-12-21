@@ -11,6 +11,7 @@ export type Saved = {
   lines?: { start: number; end: number; text: string; check?: boolean }[];
   meaning?: { text: string; status: "unconfirmed" | "confirmed" };
   vision?: Record<string, string>;
+  video?: { name: string; status: "reading" | "ready" | "failed"; error?: string };
 };
 
 export function read(id: string): Saved | null {
@@ -75,4 +76,25 @@ export function visibility(p: Profile, projects: Saved[]) {
     { label: "Finish a plan", pts: 20, ok: done > 0 },
   ];
   return { score: boosts.filter((b) => b.ok).reduce((a, b) => a + b.pts, 0), boosts };
+}
+
+export function readJson(id: string, ...parts: string[]) {
+  try { return JSON.parse(fs.readFileSync(path.join(dirOf(id), ...parts), "utf8")); } catch { return null; }
+}
+
+// Runs our own videomap worker on footage, then pairs shots with song sections.
+export function startVideo(id: string, name: string, bytes: Buffer) {
+  const dir = dirOf(id); const file = path.join(dir, "footage" + (path.extname(name) || ".mp4"));
+  fs.writeFileSync(file, bytes);
+  const s0 = read(id)!; write({ ...s0, video: { name, status: "reading" } });
+  const py = process.env.DOORMAN_PY || "python3"; const env = { ...process.env, PYTHONPATH: path.join(process.cwd(), "worker") };
+  const out = path.join(dir, "vout"); let err = "";
+  const p = spawn(py, ["-m", "videomap.cli", "analyze", file, "--out", out], { env });
+  p.stderr.on("data", (d) => (err += d));
+  p.on("close", (code) => {
+    const cur = read(id)!;
+    if (code !== 0) return write({ ...cur, video: { name, status: "failed", error: err.slice(-400) } });
+    const m = spawn(py, ["-m", "videomap.cli", "match", path.join(dir, "out", "songmap.json"), path.join(out, "videomap.json"), "--out", path.join(dir, "match.json")], { env });
+    m.on("close", () => write({ ...read(id)!, video: { name, status: "ready" } }));
+  });
 }
