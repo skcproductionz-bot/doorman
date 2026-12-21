@@ -20,26 +20,31 @@ function shrink(file: File): Promise<string> {
     img.onerror = () => rej(new Error("not an image")); img.src = url;
   });
 }
+const compact = (n: number) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(Math.round(n)));
+const EXTRA = ["fstory", "goals", "picks", "fok", "mk", "subm", "vAppr", "viewName", "relDate", "distro", "outs", "appr", "audName", "tone", "apps", "partners", "platform", "pitched", "draft"];
+const FEEDS: [string, string, string, string][] = [["sp", "Spotify for Artists", "#1ed760", "Upload the CSV from Spotify for Artists"], ["am", "Apple Music for Artists", "#ff5e7d", "Upload the CSV from Apple Music for Artists"], ["yt", "YouTube Studio", "#ff453a", "Upload the CSV from YouTube Studio analytics"], ["dk", "DistroKid", "#8fe6ff", "Upload the stats CSV from DistroKid"]];
+const SOCIALS: [string, string, string, string][] = [["ig", "Instagram", "#ff7ad9", "instagram"], ["tt", "TikTok", "#8fe6ff", "tiktok"], ["yt", "YouTube", "#ff453a", "youtube"], ["sp", "Spotify", "#1ed760", "spotify"], ["am", "Apple Music", "#ff5e7d", "apple"], ["x", "X", "#e9edf0", "x"]];
 const j = (url: string, init?: RequestInit) => fetch(url, init).then((r) => r.json());
 const put = (url: string, body: unknown) => fetch(url, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
 export default function extend(C: any) {
   return class R extends C {
-    real: any = { list: [], cur: null, profile: null, err: "" };
+    real: any = { list: [], cur: null, profile: null, err: "", stats: {}, msg: "" };
     _pt: any = null; _jt: any = null; _poll: any = null;
     constructor(p: any) { super(p); this.boot(); }
 
     async boot() {
       try {
-        const [pr, li] = await Promise.all([j("/api/profile"), j("/api/projects")]);
-        this.real.list = li; this.applyProfile(pr);
+        const [pr, li, st] = await Promise.all([j("/api/profile"), j("/api/projects"), j("/api/stats")]);
+        this.real.list = li; this.real.stats = st; this.applyProfile(pr);
       } catch (e) { this.real.err = String(e); }
       this._n?.();
     }
     applyProfile(pr: any) {
       this.real.profile = pr;
       const roles: Record<string, boolean> = {}; (pr.roles || []).forEach((r: string) => (roles[r] = true));
-      this.state = { ...this.state, pname: pr.name || "Your name", bio: pr.bio || "", pcity: pr.city || "", roles, pic: !!pr.avatar };
+      const socials: Record<string, boolean> = {}; SOCIALS.forEach((o) => { if ((pr.links || {})[o[3]]) socials[o[0]] = true; });
+      this.state = { ...this.state, pname: pr.name || "Your name", bio: pr.bio || "", pcity: pr.city || "", roles, pic: !!pr.avatar, socials };
     }
     async refreshList() { try { this.real.list = await j("/api/projects"); this._n?.(); } catch { /* offline */ } }
 
@@ -47,7 +52,7 @@ export default function extend(C: any) {
       const patch = typeof p === "function" ? p(this.state) : p;
       super.setState(patch);
       if ("pname" in patch || "bio" in patch || "roles" in patch || "pcity" in patch) this.saveProfile();
-      if (this.real.cur?.id && ["screen", "unlocked", "read", "v", "over", "size", "kind", "edit"].some((k) => k in patch)) this.saveProject();
+      if (this.real.cur?.id && ["screen", "unlocked", "read", "v", "over", "size", "kind", "edit", ...EXTRA].some((k) => k in patch)) this.saveProject();
       if (patch.added === false && patch.screen === "add" && "unlocked" in patch) this.real.cur = null;
       if (patch.area === "home" || patch.area === "projects") this.refreshList();
     }
@@ -67,18 +72,37 @@ export default function extend(C: any) {
       });
     }
 
+    download(url: string) { const a = document.createElement("a"); a.href = url; a.download = ""; document.body.appendChild(a); a.click(); a.remove(); }
+    async copy(text: string) { try { try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); const ok = document.execCommand("copy"); t.remove(); if (!ok) throw new Error("x"); } this.real.msg = "Copied."; } catch { this.real.msg = "Could not copy. Select the text and copy it by hand."; } this._n?.(); }
+    importStats(svc: string) {
+      pickFile(".csv,.tsv,.txt,text/csv", async (f) => {
+        try {
+          const text = await f.text();
+          const r = await fetch("/api/stats", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ service: svc, file: f.name, text }) }).then((x) => x.json());
+          if (r.error) this.real.msg = r.error; else { this.real.stats = r.stats; this.real.msg = "Imported " + f.name + "."; }
+        } catch { this.real.msg = "Could not read that file."; }
+        this._n?.();
+      });
+    }
+    async clearStats(svc?: string) { const r = await fetch("/api/stats" + (svc ? "?service=" + svc : ""), { method: "DELETE" }).then((x) => x.json()); this.real.stats = r.stats; this.real.msg = "Removed."; this._n?.(); }
+    setLink(key: string, val: string) {
+      const pr = this.real.profile || {}; const links = { ...(pr.links || {}), [key]: val }; this.real.profile = { ...pr, links };
+      const socials: Record<string, boolean> = {}; SOCIALS.forEach((o) => { if (links[o[3]]) socials[o[0]] = true; });
+      super.setState({ socials }); this.saveProfile(); this._n?.();
+    }
+
     saveProject() {
       const cur = this.real.cur; if (!cur?.id) return; clearTimeout(this._jt);
       this._jt = setTimeout(() => {
         const S = this.state;
-        put("/api/songs/" + cur.id, { lines: cur.lines, meaning: cur.meaning, vision: S.v, ui: { screen: S.screen, unlocked: S.unlocked, read: S.read, over: S.over, edit: S.edit } }).then(() => this.refreshList());
+        put("/api/songs/" + cur.id, { lines: cur.lines, meaning: cur.meaning, vision: S.v, ui: { screen: S.screen, unlocked: S.unlocked, read: S.read, over: S.over, edit: S.edit, extra: Object.fromEntries(EXTRA.map((k) => [k, S[k]]).filter((e) => e[1] !== undefined)) } }).then(() => this.refreshList());
       }, 600);
     }
     async load(id: string, restore = false) {
       const d = await j("/api/songs/" + id); this.real.cur = d;
       if (restore) {
         const ui = d.ui || {};
-        super.setState({ area: "project", kind: FILM.includes(d.format) ? "film" : "music", size: d.format || "Single", added: true, screen: ui.screen || "add", unlocked: ui.unlocked || 0, read: d.meaning?.status === "confirmed" ? "ok" : "none", v: { ...BLANK, ...(d.vision || {}) }, over: ui.over || {}, edit: ui.edit || "online", clips: d.video?.status === "ready", tick: (this.state.tick || 0) + 1 });
+        super.setState({ area: "project", kind: FILM.includes(d.format) ? "film" : "music", size: d.format || "Single", added: true, screen: ui.screen || "add", unlocked: ui.unlocked || 0, read: d.meaning?.status === "confirmed" ? "ok" : "none", v: { ...BLANK, ...(d.vision || {}) }, over: ui.over || {}, edit: ui.edit || "online", clips: d.video?.status === "ready", ...(ui.extra || {}), tick: (this.state.tick || 0) + 1 });
       } else this._n?.();
       clearTimeout(this._poll);
       if (d.status === "reading" || d.video?.status === "reading") this._poll = setTimeout(() => this.load(id), 4000);
@@ -115,7 +139,7 @@ export default function extend(C: any) {
       const mk = (q: any, i: number) => { const film = FILM.includes(q.format); return { name: q.name, kind: q.format, status: q.pct >= 100 ? "Plan ready" : stat(q), statusFg: q.pct >= 100 ? "#7dffb0" : q.pct <= 10 ? "#93a0ab" : "#ffd84a", pct: q.pct + "%", color: HUES[q.format] || "#ff453a", next: q.next, total: q.label, isMusic: !film, isFilmP: film, spark: spark(i + 1), btn: q.pct >= 100 ? "Open" : "Continue", open: () => this.open(q.id) }; };
       v.pjAll = R.list.map(mk);
       v.pjList = R.list.filter((q: any) => S.pf === "All" || stat(q) === S.pf).map(mk);
-      if (v.areaNav) v.areaNav = v.areaNav.map((n: any) => (n.label === "Projects" ? { ...n, badge: String(R.list.length) } : n));
+      if (v.areaNav) v.areaNav = v.areaNav.map((n: any) => (n.label === "Projects" ? { ...n, badge: String(R.list.length) } : n.label === "Audience" ? { ...n, badge: R.stats?.aud ? compact(R.stats.aud.total) : "" } : n.label === "Connections" ? { ...n, badge: String(Object.values(pr.links || {}).filter(Boolean).length + Object.keys(R.stats || {}).filter((k) => k !== "aud").length) } : n));
       const first = R.list.find((q: any) => q.pct < 100);
       if (first) { v.nextTitle = first.name + ": " + first.label; v.nextWhy = first.next; v.nextBtn = "Continue"; v.nextGo = () => this.open(first.id); }
       else { v.nextTitle = "Add your first song"; v.nextWhy = "Doorman reads it, you confirm what it means, then you get a plan."; v.nextBtn = "Start a project"; v.nextGo = () => v.newProject(); }
@@ -191,6 +215,112 @@ export default function extend(C: any) {
         v.cover = m.length ? m.map((c: any, i: number) => ({ name: "Section " + (i + 1) + " · " + fmt(c.section[0]) + "-" + fmt(c.section[1]), note: c.covered ? "Shot " + c.candidate_shots.join(", ") : "Needs footage", fg: c.covered ? "#8fe6ff" : "#ff8a80" })) : sh.map((s: any) => ({ name: "Shot " + s.id + " · " + fmt(s.start) + "-" + fmt(s.end), note: (s.flags || []).join(", ") || "Looks fine", fg: (s.flags || []).length ? "#ff8a80" : "#8fe6ff" }));
         v.footBlocked = false; v.footNote = "Ready for the plan.";
       } else { v.clipsIn = vid?.status === "reading"; v.clipsHeadline = "Reading your clips..."; v.clipsNote = "This takes a minute."; v.cover = []; }
+
+      // ---- real numbers: only from report files the artist imports ----
+      const ST: Record<string, any> = R.stats || {};
+      const onF = FEEDS.filter((f) => ST[f[0]]);
+      v.feeds = FEEDS.map((f) => { const d = ST[f[0]]; const on = !!d; return { name: f[1], note: f[3], on, dot: on ? f[2] : "#3a4654", cls: on ? "pulse" : "", line: on ? f[2] : "#1d2630", fg: on ? f[2] : "#93a0ab", state: on ? d.file + " · " + compact(d.total) + " · tap to replace" : "Tap to upload a report file", pick: () => this.importStats(f[0]) }; });
+      v.hasFeeds = onF.length > 0; v.noFeeds = !v.hasFeeds;
+      const dates = Array.from(new Set(onF.flatMap((f) => Object.keys(ST[f[0]].daily)))).sort().slice(-14);
+      const series = dates.map((d) => onF.reduce((a, f) => a + (ST[f[0]].daily[d] || 0), 0));
+      const mxs = Math.max(1, ...series);
+      v.dayBars = series.map((x, i) => ({ h: Math.max(3, Math.round(x / mxs * 100)) + "%", d: (i * 0.05).toFixed(2) + "s" }));
+      const tot = onF.reduce((a, f) => a + ST[f[0]].total, 0);
+      const lis = onF.reduce((a, f) => a + (ST[f[0]].listeners || 0), 0), sav = onF.reduce((a, f) => a + (ST[f[0]].saves || 0), 0);
+      v.totalStreams = compact(tot); v.listeners = lis ? compact(lis) : "—"; v.saves = sav ? compact(sav) : "—";
+      if (series.length >= 14) { const a = series.slice(0, 7).reduce((x, y) => x + y, 0), b = series.slice(7).reduce((x, y) => x + y, 0); v.trend = (b >= a ? "+" : "") + Math.round((b - a) / Math.max(a, 1) * 100) + "% vs the 7 days before"; } else v.trend = series.length ? "from " + series.length + " day" + (series.length === 1 ? "" : "s") + " in your file" : "";
+      const svcRows: any[] = []; onF.forEach((f) => { const d = ST[f[0]]; const stores = Object.entries(d.byStore || {}) as [string, number][]; if (f[0] === "dk" && stores.length) stores.sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([n, x]) => svcRows.push({ name: n, v: x, color: f[2] })); else svcRows.push({ name: f[1].replace(" for Artists", ""), v: d.total, color: f[2] }); });
+      const mxv = Math.max(1, ...svcRows.map((r) => r.v)); v.byService = svcRows.map((r) => ({ name: r.name, n: compact(r.v), w: Math.round(r.v / mxv * 100) + "%", color: r.color }));
+      const cmap: Record<string, number> = {}; onF.forEach((f) => Object.entries(ST[f[0]].countries || {}).forEach(([c, x]) => { cmap[c] = (cmap[c] || 0) + (x as number); }));
+      const ctot = Object.values(cmap).reduce((a, b) => a + b, 0); const clist = Object.entries(cmap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      v.countries = clist.map(([name, x]) => ({ name, n: Math.round(x / ctot * 100), w: Math.round(x / clist[0][1] * 100) + "%" })); v.hasCountries = clist.length > 0; v.noCountries = !v.hasCountries;
+      v.clearStats = () => this.clearStats(); v.statsMsg = R.msg || "";
+      v.demo = [];
+      v.mapDots = []; v.pulseFeed = []; v.streak = [];
+      const flat = Array.from({ length: 12 }, (_, i) => ({ h: "12%", d: (i * 0.05).toFixed(2) + "s" }));
+      const sp = series.length ? series.slice(-12).map((x, i) => ({ h: Math.max(8, Math.round(x / mxs * 100)) + "%", d: (i * 0.05).toFixed(2) + "s" })) : flat;
+      v.homeStats = (v.homeStats || []).map((t: any) => t.k === "Plays and views" ? { ...t, v: tot ? compact(tot) : "—", note: tot ? "from your imported reports" : "import a report in Numbers", spark: sp } : t.k === "Followers" ? { ...t, v: "—", note: "needs an account login (coming later)", spark: flat } : t.k === "Listeners today" ? { ...t, k: "Listeners", v: lis ? compact(lis) : "—", note: lis ? "from your imported reports" : "import a report in Numbers", spark: flat } : t);
+      v.pStats = [{ k: "Plays and views", v: tot ? compact(tot) : "—", note: tot ? "from your imported reports" : "import a report in Numbers" }, { k: "Listeners", v: lis ? compact(lis) : "—", note: lis ? "from your imported reports" : "import a report in Numbers" }, { k: "Linked accounts", v: String(Object.keys(pr.links || {}).filter((k) => (pr.links || {})[k]).length), note: "links you added" }, { k: "Projects", v: String(R.list.length), note: R.list.filter((q: any) => q.pct >= 100).length + " with a plan" }];
+
+      // suggestions that are true for this artist
+      const sug: any[] = [];
+      const go = (a: string) => () => this.setState({ area: a });
+      if (!R.list.length) sug.push({ tag: "Create", title: "Add your first song", why: "Doorman reads it and builds a plan.", color: "#ff8a3d", go: () => v.newProject() });
+      if (first) sug.push({ tag: "Create", title: "Continue " + first.name, why: first.next, color: "#ff8a3d", go: () => this.open(first.id) });
+      if (!avatar) sug.push({ tag: "Grow", title: "Add a profile photo", why: "Tap your picture on the Profile page.", color: "#c9a0ff", go: go("profile") });
+      if (!onF.length) sug.push({ tag: "Connect", title: "Import your numbers", why: "Upload a report from Spotify, Apple, YouTube or DistroKid.", color: "#ffd84a", go: go("numbers") });
+      if (!Object.values(pr.links || {}).some(Boolean)) sug.push({ tag: "Connect", title: "Add your artist links", why: "Instagram, TikTok, YouTube, Spotify.", color: "#ff7ad9", go: go("connect") });
+      sug.push({ tag: "Audience", title: "Import your mailing list", why: "See where your people are.", color: "#6aa8ff", go: go("audience") });
+      v.suggest = sug;
+
+      // connections: links you type, not fake toggles
+      v.socials = SOCIALS.map((o) => { const val = (pr.links || {})[o[3]] || ""; const on = !!val; return { name: o[1], on, dot: on ? o[2] : "#3a4654", line: on ? o[2] : "#1d2630", fg: on ? o[2] : "#93a0ab", val, state: on ? "Link saved" : "Paste your link", edit: (e: any) => this.setLink(o[3], e.target.value) }; });
+      const using = (m: any) => ({ ...m, label: m.on ? "Using" : "I use this" });
+      v.apps = (v.apps || []).map(using); v.partners = (v.partners || []).map(using);
+
+      // audience: honest empty state until a list is imported
+      const A = ST.aud; v.hasAud = !!A; v.noAud = !A;
+      v.audStats = A ? [{ k: "Members", v: compact(A.total), note: "in " + A.file }, { k: "Places", v: String(Object.keys(A.countries || {}).length || "—"), note: "countries or cities in your file" }] : [{ k: "Members", v: "0", note: "no list imported yet" }];
+      const ac = Object.entries(A?.countries || {}).sort((a: any, b: any) => b[1] - a[1]).slice(0, 6) as [string, number][];
+      v.cities = ac.map(([name, n]) => ({ name, n, w: Math.round(n / ac[0][1] * 100) + "%" }));
+      v.ages = []; v.sourcesIn = []; v.faces = [];
+      v.audImport = () => this.importStats("aud"); v.audClear = () => this.clearStats("aud");
+      v.vStats = v.audStats;
+      const sel = (d: any) => ({ ...d, btn: "Copy message", btnBg: "#e9edf0", btnLine: "#e9edf0", line: "#1d2630", approve: () => this.copy(String(d.body).replace(" [link]", "")) });
+      v.drafts = (v.drafts || []).map(sel); v.vdrafts = (v.vdrafts || []).map(sel);
+
+      // make the video: real files
+      const ready = !!(cur && cur.id && cur.status === "ready");
+      const base = ready ? "/api/songs/" + cur.id + "/file/" : "";
+      v.haveFiles = ready; v.noFiles = !ready;
+      v.editorFiles = ready ? [["Lyrics with timing", "lyrics.srt", "Captions for any editor"], ["Beat markers", "beats.csv", "Every beat and bar, for your timeline"], ["Blender beat script", "blender_beats.py", "Open in Blender to lay markers on the timeline"], ["Song map, readable", "songmap.md", "Sections, tempo, key and lyrics in one page"], ["Song map, data", "songmap.json", "Everything Doorman measured"], ["Shot list and plan", "plan.txt", "Your vision and one shot block per section"]].map((f) => ({ title: f[0], note: f[2], href: base + f[1] })) : [];
+      v.draftWhere = "Files for your editor";
+
+      // release: plan file and pitch text, nothing sent
+      const hasLu = !!(cur?.loudness && cur.loudness.integrated_lufs != null);
+      v.streamTag = hasLu ? cur.loudness.integrated_lufs + " LUFS" : "—";
+      v.streamNote = hasLu ? "Streaming services level songs to about -14 LUFS. Yours measures " + cur.loudness.integrated_lufs + " LUFS with a peak of " + cur.loudness.sample_peak_db + " dB." : "Add and read a song to see how loud it is.";
+      v.sendBlocked = !S.distro || !ready; v.sent = false;
+      v.sendNote = !ready ? "Add and read a song first." : S.distro ? "Saves a plan with your date and steps for " + S.distro + ". Nothing is sent for you." : "Pick a distributor first.";
+      v.sendRelease = () => { if (ready) this.download(base + "plan.txt?date=" + encodeURIComponent(S.relDate || "") + "&distro=" + encodeURIComponent(S.distro || "")); };
+      v.pitched = !!S.pitched; v.pitchLabel = S.pitched ? "Copied" : "Copy pitch text"; v.pitchBg = S.pitched ? v.hue : "#e9edf0"; v.pitchLine = S.pitched ? v.hue : "#e9edf0";
+      v.pitch = async () => { if (!ready) return; const t = await fetch(base + "pitch.txt").then((x) => x.text()); await this.copy(t); super.setState({ pitched: true }); };
+      v.clipsOut = (v.clipsOut || []).map((c: any) => ({ ...c, where: "you cut it in your editor", label: c.on ? "Done" : "Mark done" }));
+      const fri: any[] = []; const d0 = new Date(); d0.setDate(d0.getDate() + ((5 - d0.getDay() + 7) % 7 || 7) + 14);
+      for (let i = 0; i < 6; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i * 7); fri.push(d); }
+      const MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      v.relDates = fri.map((d) => { const lab = MN[d.getMonth()] + " " + d.getDate(); const on = S.relDate === lab; return { date: lab, tag: "Friday", on, fg: "#7dffb0", line: on ? "#ffd84a" : "#1d2630", bg: on ? "#1d1a0d" : "#0a0d11", pick: () => this.setState({ relDate: lab }) }; });
+      v.copyMsg = R.msg || "";
+
+      // film numbers: only what a YouTube report holds
+      const yt = ST.yt; v.fstats = [{ k: "Views", v: yt ? compact(yt.total) : "—", note: yt ? "from " + yt.file : "upload a YouTube report in Numbers" }];
+      v.fbyPlat = v.byService; v.ret = [];
+      const vi = cur?.videoInfo; const sh2 = cur?.shots || [];
+      // format preview: real measurements only, blank until a file is read
+      const dly = (i: number) => (i * 0.08).toFixed(2) + "s";
+      if (FILM.includes(S.size)) {
+        if (vi && sh2.length) {
+          const mm = Math.max(...sh2.map((x: any) => x.motion || 0), 1e-9);
+          v.fmtTag = fmt(vi.duration); v.fmtStats = [{ k: "Runtime", v: fmt(vi.duration) }, { k: "Shots", v: String(sh2.length) }, { k: "Format", v: vi.width + "x" + vi.height }];
+          v.fmtSegs = sh2.map((x: any, i: number) => ({ n: String(x.id), h: Math.max(8, Math.round((x.motion || 0) / mm * 100)) + "%", f: Math.max(0.2, x.end - x.start), d: dly(i) })); v.fmtChartName = "Motion in each shot";
+        } else { v.fmtTag = "waiting for your footage"; v.fmtStats = [{ k: "Runtime", v: "—" }, { k: "Shots", v: "—" }, { k: "Format", v: "—" }]; v.fmtSegs = []; v.fmtChartName = "Appears when your footage is read"; }
+      } else if (!(an && cur?.status === "ready")) { v.fmtTag = "waiting for your song"; v.fmtStats = [{ k: "Length", v: "—" }, { k: "Tempo", v: "—" }, { k: "Release", v: S.size }]; v.fmtSegs = []; v.fmtChartName = "Appears when your song is read"; }
+      else { v.fmtTag = fmt(an.duration); v.fmtChartName = "Energy by section"; const sc = an.sections || []; const me = Math.max(...sc.map((x: any) => x.energy), 1e-9); v.fmtSegs = sc.map((x: any, i: number) => ({ n: String(i + 1), h: Math.max(8, Math.round(x.energy / me * 100)) + "%", f: Math.max(0.2, x.end - x.start), d: dly(i) })); }
+      v.fmtWill = FILM.includes(S.size) ? ["Measure your footage: length, shots, brightness and motion", "Help you write down what the film is about", "Give you a release plan and a place to import your numbers"] : ["Measure your song: tempo, key, sections and loudness", "Read the lyrics and let you fix them", "Build a shot list, editor files and a release plan"];
+      // film idea: facts from the footage, the story in the artist's own words
+      if (FILM.includes(S.size) && vi) {
+        v.ffacts = [{ k: "Runtime", v: fmt(vi.duration) }, { k: "Format", v: vi.width + "x" + vi.height + " · " + Math.round(vi.fps) + " fps" }, { k: "Shots", v: String(sh2.length) }, { k: "Resolution", v: vi.height >= 2000 || vi.width >= 3800 ? "4K" : Math.max(vi.width, vi.height) + " px" }];
+        const palette = ["#f5c242", "#ffb454", "#ff8a50", "#c9a0ff", "#ff6b61", "#6aa8ff", "#7dffb0", "#ff7ad9", "#5ef0c1"];
+        v.scenes = sh2.map((x: any, i: number) => ({ name: "Shot " + x.id, w: ((x.end - x.start) / vi.duration * 100).toFixed(2) + "%", bg: palette[i % 9] }));
+      } else if (FILM.includes(S.size)) { v.ffacts = [{ k: "Runtime", v: "—" }, { k: "Shots", v: "—" }]; v.scenes = []; }
+      const story = (S.fstory ?? cur?.meaning?.text ?? "") as string;
+      v.fStoryVal = story; v.onFStory = (e: any) => { this.setState({ fstory: e.target.value }); if (cur) cur.meaning = { text: e.target.value, status: "unconfirmed" }; super.setState({ fok: "none" }); };
+      v.fRight = () => { if (!story.trim()) return; if (cur) cur.meaning = { text: story, status: "confirmed" }; this.setState({ fok: "ok" }); this.saveProject(); };
+      v.fConfirmLabel = S.fok === "ok" ? "Confirmed" : "Confirm";
+      v.fIdeaBlocked = S.fok !== "ok";
+      v.modes = (v.modes || []).map((m: any, i: number) => ({ ...m, body: i === 0 ? "Use the files below in a simple editor like CapCut." : "Use the files below in DaVinci Resolve, Premiere, Final Cut or Blender." }));
+      v.projects = R.list.map((q: any) => ({ name: q.name, kind: q.format, where: q.label, total: q.pct + "%", unit: "done", color: HUES[q.format] || "#ff453a", spark: spark(2) }));
+      v.noticed = clist.length ? ["Most of the listening in your reports is in " + clist[0][0] + ".", ...(tot ? ["Your reports add up to " + compact(tot) + " plays and views."] : [])] : ["Upload a report in Numbers and Doorman will point out what is working."];
       return v;
     }
   };

@@ -47,7 +47,7 @@
     </sc-if>
 
     <div style="margin-top:auto;border-top:1px solid #1b222a;padding-top:14px;display:flex;flex-direction:column;gap:10px">
-      <div style="font-size:12px;color:#93a0ab">Your songs, footage and profile are real and saved on this computer. Plays, listeners and followers are demo numbers until you connect accounts.</div>
+      <div style="font-size:12px;color:#93a0ab">Everything here is real and saved on this computer. Numbers come from report files you upload. Nothing is sent anywhere for you.</div>
       <button onClick="{{openProfile}}" aria-current="{{profCur}}" style="position:sticky;bottom:0;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid {{profLine}};background:{{profBg}};color:#e9edf0;border-radius:14px;padding:8px 12px;min-height:54px;box-shadow:0 -14px 18px #0a0c0f"><span style="flex:none;width:34px;height:34px;border-radius:50%;background:{{avBg}};color:#07080a;font:800 13px Syne,sans-serif;display:flex;align-items:center;justify-content:center">{{initials}}</span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{pname}}</span><span style="font-size:12px;color:#93a0ab">Profile · score {{score}}</span></span></button>
     </div>
   </aside>
@@ -89,7 +89,7 @@
       </div>
       <div class="card" style="border:2px dashed #2f3b47;padding:40px 28px;display:flex;flex-direction:column;gap:14px;align-items:flex-start">
         <div style="font-family:Syne,sans-serif;font-weight:700;font-size:26px;text-wrap:balance">{{dropTitle}}</div>
-        <div style="color:#93a0ab">Or add them from your phone, computer, Drive or Dropbox.</div>
+        <div style="color:#93a0ab">Or choose a file from this computer.</div>
         <div style="display:flex;flex-wrap:wrap;gap:10px">
           <button class="pri" onClick="{{addSample}}">{{addLabel}}</button>
           <button class="sec" onClick="{{noop}}">Choose files</button>
@@ -297,7 +297,7 @@
     <section style="display:flex;flex-direction:column;gap:20px;max-width:940px">
       <div>
         <h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:38px;line-height:1.05">Make the video</h1>
-        <p style="margin:8px 0 0;color:#93a0ab;max-width:56ch">Doorman does the quick parts online. Pros can send everything to their own apps for full control.</p>
+        <p style="margin:8px 0 0;color:#93a0ab;max-width:56ch">Doorman gives you the plan and the files. You make the cut in the editor you like.</p>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
         <sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
@@ -312,8 +312,8 @@
         <div class="card" style="padding:16px 18px"><div style="font-weight:700;margin-bottom:10px">What are you editing on?</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{platforms}}" as="o" hint-placeholder-count="3"><button class="chip" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background:{{o.bg}};color:{{o.fg}};border-color:{{o.line}}">{{o.label}}</button></sc-for></div></div>
         <div class="card">
-          <div style="font-weight:700;margin-bottom:4px">Connect your apps</div>
-          <div style="color:#93a0ab;font-size:13px;margin-bottom:12px">Pick the ones you use. Doorman builds the project inside them.</div>
+          <div style="font-weight:700;margin-bottom:4px">The apps you use</div>
+          <div style="color:#93a0ab;font-size:13px;margin-bottom:12px">Tick the ones you use. Doorman's files open in them: captions (SRT), beat markers (CSV) and a Blender script.</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">
             <sc-for list="{{apps}}" as="a" hint-placeholder-count="8">
               <div style="display:flex;align-items:center;gap:10px;border:1px solid {{a.line}};background:{{a.bg}};border-radius:14px;padding:10px 12px;transition:border-color .25s,background .25s"><div style="flex:1;min-width:0"><div style="font-weight:500">{{a.name}}</div><div style="font-size:12px;color:#93a0ab">{{a.use}}</div></div><button class="chip" onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="min-height:34px;padding:5px 12px;font-size:13px;background:{{a.btnBg}};color:{{a.btnFg}};border-color:{{a.btnLine}}">{{a.label}}</button></div>
@@ -322,9 +322,10 @@
         </div>
       </sc-if>
       <div class="card" style="border-color:var(--h);display:flex;flex-direction:column;gap:10px">
-        <div style="display:flex;justify-content:space-between;gap:10px"><div style="font-weight:700">First draft: 45-second teaser</div><div style="font-size:13px;color:#93a0ab">{{draftWhere}}</div></div>
-        <div style="height:130px;border-radius:14px;background:linear-gradient(120deg,#0a0c0f,#16202a,#0a0c0f);border:1px solid #151b22;display:flex;align-items:center;justify-content:center;gap:12px;color:#93a0ab;font-size:13px"><div class="pulse" style="width:42px;height:42px;border-radius:50%;border:2px solid var(--h);display:flex;align-items:center;justify-content:center"><div style="margin-left:4px;border-left:12px solid var(--h);border-top:8px solid transparent;border-bottom:8px solid transparent"></div></div>Preview plays here</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="chip" onClick="{{approveDraft}}" aria-pressed="{{draftOk}}" style="background:{{draftBg}};color:#07080a;border-color:{{draftLine}};font-weight:700">{{draftBtn}}</button><button class="sec" onClick="{{noop}}">Ask for changes</button></div>
+        <div style="font-weight:700">Files for your editor</div>
+        <div style="font-size:13px;color:#93a0ab">Doorman does not cut video. It hands you the song map and shot list as real files you can open in DaVinci Resolve, Premiere, Final Cut, CapCut or Blender.</div>
+        <sc-if value="{{noFiles}}"><div style="color:#93a0ab">Add and read a song first. The files appear here when it is ready.</div></sc-if>
+        <sc-for list="{{editorFiles}}" as="f" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:12px;border:1px solid #1d2630;border-radius:14px;padding:10px 12px"><div style="flex:1;min-width:0"><div style="font-weight:500">{{f.title}}</div><div style="font-size:12px;color:#93a0ab">{{f.note}}</div></div><a href="{{f.href}}" download class="chip" style="text-decoration:none;display:inline-flex;align-items:center;min-height:34px;padding:5px 14px;font-size:13px;background:#e9edf0;color:#07080a;border:1px solid #e9edf0;border-radius:999px;font-weight:700">Download</a></div></sc-for>
       </div>
       <div><button class="pri" onClick="{{contMake}}">Continue to release</button></div>
     </section>
@@ -336,22 +337,22 @@
       <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between">
         <div style="flex:1 1 320px">
           <h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:38px;line-height:1.05">Release</h1>
-          <p style="margin:8px 0 0;color:#93a0ab;max-width:54ch">Everything happens here. Doorman hands your files to each service, or opens their page so you can finish there. Nothing goes out without your yes.</p>
+          <p style="margin:8px 0 0;color:#93a0ab;max-width:54ch">Doorman writes your release plan and your pitch text. You upload to your distributor and Spotify yourself. Nothing is sent for you.</p>
         </div>
         <div style="perspective:700px;flex:none"><div class="disc" style="width:120px;height:120px;animation-duration:{{discSpeed}}"></div></div>
       </div>
-      <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><div style="flex:1 1 280px"><div style="font-weight:700">Streaming check: ready</div><div style="font-size:13px;color:#93a0ab">Doorman only warns you if your master would sound off on Spotify or Apple Music.</div></div><div style="font-family:'JetBrains Mono',monospace;color:#8fe6ff">OK</div></div>
+      <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><div style="flex:1 1 280px"><div style="font-weight:700">Loudness check</div><div style="font-size:13px;color:#93a0ab">{{streamNote}}</div></div><div style="font-family:'JetBrains Mono',monospace;color:#8fe6ff">{{streamTag}}</div></div>
       <div class="card">
-        <div style="font-weight:700;margin-bottom:4px">Send to a distributor</div>
-        <div style="color:#93a0ab;font-size:13px;margin-bottom:12px">Connect the one you use. Doorman uploads the song, artwork and details, then opens their page to confirm.</div>
+        <div style="font-weight:700;margin-bottom:4px">Pick your distributor</div>
+        <div style="color:#93a0ab;font-size:13px;margin-bottom:12px">Pick the one you use. Doorman saves a release plan with your date, the steps and your song facts.</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><sc-for list="{{distros}}" as="o" hint-placeholder-count="4"><button class="chip" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background:{{o.bg}};color:{{o.fg}};border-color:{{o.line}}">{{o.label}}</button></sc-for></div>
         <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}"><div style="height:8px;border-radius:999px;background:#151b22;overflow:hidden;margin-bottom:12px"><div class="grow" style="height:8px;background:var(--h);border-radius:999px;animation-duration:2.4s"></div></div></sc-if>
-        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><button class="pri" onClick="{{sendRelease}}" disabled="{{sendBlocked}}">Send my release</button><span style="font-size:13px;color:#93a0ab">{{sendNote}}</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><button class="pri" onClick="{{sendRelease}}" disabled="{{sendBlocked}}">Download release plan</button><span style="font-size:13px;color:#93a0ab">{{sendNote}}</span></div>
       </div>
-      <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><div style="flex:1 1 280px"><div style="font-weight:700">Pitch to Spotify</div><div style="font-size:13px;color:#93a0ab">One click sends your song details to Spotify for Artists, or opens their page to edit them first.</div></div><button class="chip" onClick="{{pitch}}" aria-pressed="{{pitched}}" style="background:{{pitchBg}};color:#07080a;border-color:{{pitchLine}};font-weight:700">{{pitchLabel}}</button></div>
+      <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><div style="flex:1 1 280px"><div style="font-weight:700">Pitch text for Spotify</div><div style="font-size:13px;color:#93a0ab">Doorman writes it from what you confirmed. Copy it, then paste it into the pitch form in Spotify for Artists.</div></div><button class="chip" onClick="{{pitch}}" aria-pressed="{{pitched}}" style="background:{{pitchBg}};color:#07080a;border-color:{{pitchLine}};font-weight:700">{{pitchLabel}}</button></div>
       <div class="card">
         <div style="font-weight:700;margin-bottom:4px">Teaser and short videos</div>
-        <div style="color:#93a0ab;font-size:13px;margin-bottom:10px">Once your video is final, Doorman cuts these and shows you each one first.</div>
+        <div style="color:#93a0ab;font-size:13px;margin-bottom:10px">These are the clips worth making. Doorman does not cut video yet. Mark each one done when you have made it.</div>
         <sc-for list="{{clipsOut}}" as="c" hint-placeholder-count="4">
           <div style="display:flex;align-items:center;gap:12px;border:1px solid {{c.line}};border-radius:14px;padding:10px 12px;margin-top:8px;transition:border-color .25s"><div style="flex:none;width:64px;height:40px;border-radius:8px;background:linear-gradient(135deg,#16202a,#0a0c0f);border:1px solid #151b22"></div><div style="flex:1;min-width:0"><div style="font-weight:500">{{c.name}}</div><div style="font-size:12px;color:#93a0ab">{{c.len}} · {{c.where}}</div></div><button class="chip" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="min-height:34px;padding:5px 12px;font-size:13px;background:{{c.btnBg}};color:{{c.btnFg}};border-color:{{c.btnLine}}">{{c.label}}</button></div>
         </sc-for>
@@ -365,18 +366,16 @@
     <section style="display:flex;flex-direction:column;gap:20px;max-width:1000px">
       <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between">
         <div style="flex:1 1 320px"><h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:38px;line-height:1.05">{{audTitle}}</h1>
-          <p style="margin:8px 0 0;color:#93a0ab;max-width:54ch">Everyone who signs up to hear from you, in one place. Numbers below are demo data.</p></div>
+          <p style="margin:8px 0 0;color:#93a0ab;max-width:54ch">Import your mailing list (a CSV from Mailchimp, Linktree, Substack or similar) and Doorman shows where your people are. It stays on this computer.</p></div>
         <div style="display:flex;padding-left:12px" aria-hidden="true"><sc-for list="{{faces}}" as="f" hint-placeholder-count="7"><div class="floaty" style="width:44px;height:44px;border-radius:50%;margin-left:-12px;border:2px solid #07080a;background:{{f.bg}};color:#07080a;font-weight:700;display:flex;align-items:center;justify-content:center;animation-delay:{{f.d}}">{{f.ch}}</div></sc-for></div>
       </div>
       <div class="card" style="padding:14px 18px;border-radius:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><label for="aud-name" style="font-weight:700">What do you call them?</label><input id="aud-name" value="{{audName}}" onInput="{{onName}}" style="flex:1 1 200px;min-width:0;background:#0a0c0f;color:#e9edf0;border:1px solid #2f3b47;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:15px;min-height:42px"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="pri" onClick="{{audImport}}">Import my list (CSV)</button><button class="sec" onClick="{{audClear}}">Remove it</button><span style="font-size:13px;color:#8fe6ff">{{statsMsg}}</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px"><sc-for list="{{audStats}}" as="t" hint-placeholder-count="4"><div class="card" style="flex:1 1 170px;padding:14px 16px;border-radius:18px"><div style="font-size:12px;color:#93a0ab;text-transform:uppercase;letter-spacing:.8px">{{t.k}}</div><div style="font-family:'JetBrains Mono',monospace;font-size:26px">{{t.v}}</div><div style="font-size:12px;color:#93a0ab">{{t.note}}</div></div></sc-for></div>
       <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
         <div class="card" style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px">
           <div><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Where they are</h2>
             <sc-for list="{{cities}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:96px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#8fe6ff;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:34px;text-align:right">{{c.n}}</div></div></sc-for></div>
-          <div><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Who they are</h2>
-            <sc-for list="{{ages}}" as="c" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:96px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#ff8a80;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:40px;text-align:right">{{c.n}}%</div></div></sc-for></div>
-          <div><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">How they found you</h2><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{sourcesIn}}" as="c" hint-placeholder-count="4"><span style="border:1px solid #2f3b47;border-radius:999px;padding:5px 12px;font-size:13px;color:#c9d1d8">{{c.name}} · {{c.n}}%</span></sc-for></div></div>
         </div>
         <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:12px">
           <h2 style="margin:0;font-family:Syne,sans-serif;font-size:20px">Release-day message</h2>
@@ -389,7 +388,7 @@
               <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="chip" onClick="{{d.approve}}" aria-pressed="{{d.on}}" style="background:{{d.btnBg}};color:#07080a;border-color:{{d.btnLine}};font-weight:700;min-height:36px">{{d.btn}}</button><button class="sec" onClick="{{noop}}" style="min-height:36px">Edit</button></div>
             </div>
           </sc-for>
-          <div style="font-size:13px;color:#93a0ab">Nothing sends until you approve it.</div>
+          <div style="font-size:13px;color:#93a0ab">Doorman never sends these. Copy one and send it yourself.</div>
         </div>
       </div>
       <div><button class="pri" onClick="{{contAudience}}">See my numbers</button></div>
@@ -400,8 +399,8 @@
     <sc-if value="{{isNumbers}}" hint-placeholder-val="{{ false }}">
     <section style="display:flex;flex-direction:column;gap:20px;max-width:1000px">
       <div>
-        <h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:38px;line-height:1.05">Your numbers</h1>
-        <p style="margin:8px 0 0;color:#93a0ab;max-width:58ch">Connect where your music lives and see every stream in one place. Demo numbers. Live data depends on what each service shares; where there is no direct link, upload the file it gives you.</p>
+        <h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:38px;line-height:1.05">Your numbers</h1><div style="margin-top:6px;font-size:13px;color:#8fe6ff">{{statsMsg}}</div>
+        <p style="margin:8px 0 0;color:#93a0ab;max-width:58ch">Connect where your music lives and see every stream in one place. These are real numbers from the report files you upload. Each service has its own export; upload it and Doorman adds it up. Nothing is shown until you do.</p>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
         <sc-for list="{{feeds}}" as="f" hint-placeholder-count="4">
@@ -412,7 +411,7 @@
           </button>
         </sc-for>
       </div>
-      <sc-if value="{{noFeeds}}" hint-placeholder-val="{{ false }}"><div class="card" style="text-align:center;padding:36px"><div style="font-family:Syne,sans-serif;font-size:20px;font-weight:700">Connect a service to see your numbers</div><div style="color:#93a0ab;margin-top:4px">Tap any card above.</div></div></sc-if>
+      <sc-if value="{{noFeeds}}" hint-placeholder-val="{{ false }}"><div class="card" style="text-align:center;padding:36px"><div style="font-family:Syne,sans-serif;font-size:20px;font-weight:700">Connect a service to see your numbers</div><div style="color:#93a0ab;margin-top:4px">Tap a card above and choose the CSV file you exported from that service.</div></div></sc-if>
       <sc-if value="{{hasFeeds}}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;flex-wrap:wrap;gap:10px">
           <div class="card" style="flex:1 1 190px;padding:14px 16px;border-radius:18px"><div style="font-size:12px;color:#93a0ab;text-transform:uppercase;letter-spacing:.8px">Total streams</div><div style="font-family:'JetBrains Mono',monospace;font-size:30px">{{totalStreams}}</div><div style="font-size:12px;color:#8fe6ff">{{trend}}</div></div>
@@ -420,16 +419,14 @@
           <div class="card" style="flex:1 1 190px;padding:14px 16px;border-radius:18px"><div style="font-size:12px;color:#93a0ab;text-transform:uppercase;letter-spacing:.8px">Saves</div><div style="font-family:'JetBrains Mono',monospace;font-size:30px">{{saves}}</div><div style="font-size:12px;color:#93a0ab">playlists and library</div></div>
         </div>
         <div class="card">
-          <div style="font-weight:700;margin-bottom:8px">Streams, last 14 days</div>
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px"><div style="font-weight:700">Streams by day, from your files</div><button class="sec" onClick="{{clearStats}}" style="min-height:30px;padding:2px 12px;font-size:12px">Remove imported files</button></div>
           <div role="img" aria-label="Streams over 14 days" style="display:flex;align-items:flex-end;gap:6px;height:150px"><sc-for list="{{dayBars}}" as="b" hint-placeholder-count="14"><div class="bar" style="flex:1;min-width:0;height:{{b.h}};background:linear-gradient(180deg,#8fe6ff,#16323a);border-radius:6px 6px 2px 2px;animation-delay:{{b.d}}"></div></sc-for></div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
           <div class="card" style="flex:1 1 300px;min-width:0"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Streams by service</h2>
             <sc-for list="{{byService}}" as="c" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:{{c.color}};border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:56px;text-align:right">{{c.n}}</div></div></sc-for></div>
-          <div class="card" style="flex:1 1 300px;min-width:0"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Top countries</h2>
-            <sc-for list="{{countries}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#c9a0ff;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:44px;text-align:right">{{c.n}}%</div></div></sc-for></div>
-          <div class="card" style="flex:1 1 300px;min-width:0"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Who is listening</h2>
-            <sc-for list="{{demo}}" as="c" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#ffb454;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:44px;text-align:right">{{c.n}}%</div></div></sc-for></div>
+          <sc-if value="{{hasCountries}}"><div class="card" style="flex:1 1 300px;min-width:0"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Top countries</h2>
+            <sc-for list="{{countries}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#c9a0ff;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:44px;text-align:right">{{c.n}}%</div></div></sc-for></div></sc-if>
         </div>
       </sc-if>
     </section>
@@ -449,11 +446,12 @@
         <div style="display:flex;gap:3px"><sc-for list="{{scenes}}" as="s" hint-placeholder-count="9"><div style="width:{{s.w}};min-width:0"><div class="grow" style="height:30px;border-radius:6px;background:{{s.bg}}"></div><div style="font-size:11px;color:#93a0ab;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{s.name}}</div></div></sc-for></div></div>
       <div class="card" style="display:flex;flex-direction:column;gap:10px;border-color:{{fReadLine}}">
         <h2 style="margin:0;font-family:Syne,sans-serif;font-size:20px">What I think it is about</h2>
-        <div style="color:#c9d1d8">Sample logline: a person who wants one thing runs into the one thing standing in the way, and has to choose what they will give up.</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{fthemes}}" as="v" hint-placeholder-count="3"><span style="border:1px solid #2f3b47;border-radius:999px;padding:2px 10px;font-size:12px;color:#f5c242">{{v}}</span></sc-for></div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="chip" onClick="{{fRight}}" aria-pressed="{{fOk}}" style="background:{{fOkBg}};color:{{fOkFg}};border-color:{{fOkLine}};font-weight:700">{{confirmLabel}}</button><button class="chip" onClick="{{fWrong}}" aria-pressed="{{fNo}}" style="background:{{fNoBg}};color:#e9edf0;border-color:{{fNoLine}}">Not quite</button></div>
-        <sc-if value="{{fNo}}" hint-placeholder-val="{{ false }}"><label for="fstory" style="font-size:13px;color:#93a0ab">Tell Doorman what it is really about</label><textarea id="fstory" rows="3" style="width:100%;background:#0a0c0f;color:#e9edf0;border:1px solid #2f3b47;border-radius:12px;padding:10px;font-family:inherit;font-size:15px"></textarea></sc-if>
-        <div style="font-size:13px;color:#93a0ab">Sample reading. Nothing moves on until you confirm.</div>
+        <div style="color:#c9d1d8">Doorman reads the pictures, not the story. Say what your film is about in your own words, then confirm it. The plan only uses what you confirm.</div>
+
+        <label for="fstory" style="font-size:13px;color:#93a0ab">What is your film about?</label><textarea id="fstory" rows="3" value="{{fStoryVal}}" onInput="{{onFStory}}" style="width:100%;background:#0a0c0f;color:#e9edf0;border:1px solid #2f3b47;border-radius:12px;padding:10px;font-family:inherit;font-size:15px" placeholder="One or two sentences."></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="chip" onClick="{{fRight}}" aria-pressed="{{fOk}}" style="background:{{fOkBg}};color:{{fOkFg}};border-color:{{fOkLine}};font-weight:700">{{fConfirmLabel}}</button></div>
+
+
       </div>
       <div><button class="pri" onClick="{{contFidea}}" disabled="{{fIdeaBlocked}}">Continue to your goals</button></div>
     </section>
@@ -538,9 +536,10 @@
     <section style="display:flex;flex-direction:column;gap:20px;max-width:1000px">
       <div>
         <h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:38px;line-height:1.05">{{vTitle}}</h1>
-        <p style="margin:8px 0 0;color:#93a0ab;max-width:54ch">Everyone who signs up to hear about your film, in one place. Numbers below are demo data.</p>
+        <p style="margin:8px 0 0;color:#93a0ab;max-width:54ch">Import your mailing list (a CSV) and Doorman shows where your viewers are. It stays on this computer.</p>
       </div>
       <div class="card" style="padding:14px 18px;border-radius:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><label for="vw-name" style="font-weight:700">What do you call them?</label><input id="vw-name" value="{{viewName}}" onInput="{{onViewName}}" style="flex:1 1 200px;min-width:0;background:#0a0c0f;color:#e9edf0;border:1px solid #2f3b47;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:15px;min-height:42px"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="pri" onClick="{{audImport}}">Import my list (CSV)</button><button class="sec" onClick="{{audClear}}">Remove it</button><span style="font-size:13px;color:#8fe6ff">{{statsMsg}}</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px"><sc-for list="{{vStats}}" as="t" hint-placeholder-count="4"><div class="card" style="flex:1 1 170px;padding:14px 16px;border-radius:18px"><div style="font-size:12px;color:#93a0ab;text-transform:uppercase;letter-spacing:.8px">{{t.k}}</div><div style="font-family:'JetBrains Mono',monospace;font-size:26px">{{t.v}}</div><div style="font-size:12px;color:#93a0ab">{{t.note}}</div></div></sc-for></div>
       <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
         <div class="card" style="flex:1 1 320px;min-width:0"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Where they are</h2>
@@ -549,7 +548,7 @@
           <h2 style="margin:0;font-family:Syne,sans-serif;font-size:20px">Premiere message</h2>
           <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{tones}}" as="o" hint-placeholder-count="3"><button class="chip" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background:{{o.bg}};color:{{o.fg}};border-color:{{o.line}}">{{o.label}}</button></sc-for></div>
           <sc-for list="{{vdrafts}}" as="d" hint-placeholder-count="3"><div class="card" style="display:flex;flex-direction:column;gap:8px;border-color:{{d.line}}"><div style="display:flex;justify-content:space-between;gap:10px"><div style="font-weight:700">{{d.title}}</div><div style="font-size:12px;color:#93a0ab;flex:none">{{d.channel}}</div></div><div style="color:#c9d1d8">{{d.body}}</div><div style="display:flex;gap:8px"><button class="chip" onClick="{{d.approve}}" aria-pressed="{{d.on}}" style="background:{{d.btnBg}};color:#07080a;border-color:{{d.btnLine}};font-weight:700;min-height:36px">{{d.btn}}</button><button class="sec" onClick="{{noop}}" style="min-height:36px">Edit</button></div></div></sc-for>
-          <div style="font-size:13px;color:#93a0ab">Nothing sends until you approve it.</div>
+          <div style="font-size:13px;color:#93a0ab">Doorman never sends these. Copy one and send it yourself.</div>
         </div>
       </div>
       <div><button class="pri" onClick="{{contFviewers}}">See my numbers</button></div>
@@ -560,18 +559,15 @@
     <sc-if value="{{isFnumbers}}" hint-placeholder-val="{{ false }}">
     <section style="display:flex;flex-direction:column;gap:20px;max-width:1000px">
       <div>
-        <h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:38px;line-height:1.05">Your numbers</h1>
-        <p style="margin:8px 0 0;color:#93a0ab;max-width:58ch">Views, watch time and where people stopped watching, across every platform you picked. Demo numbers. Live data depends on what each platform shares.</p>
+        <h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:38px;line-height:1.05">Your numbers</h1><div style="margin-top:6px;font-size:13px;color:#8fe6ff">{{statsMsg}}</div>
+        <p style="margin:8px 0 0;color:#93a0ab;max-width:58ch">Views from the YouTube report you upload in Numbers. Watch time and drop-off need a live YouTube login, which comes in a later update.</p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px"><sc-for list="{{fstats}}" as="t" hint-placeholder-count="4"><div class="card" style="flex:1 1 190px;padding:14px 16px;border-radius:18px"><div style="font-size:12px;color:#93a0ab;text-transform:uppercase;letter-spacing:.8px">{{t.k}}</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px">{{t.v}}</div><div style="font-size:12px;color:#93a0ab">{{t.note}}</div></div></sc-for></div>
-      <div class="card"><div style="font-weight:700;margin-bottom:4px">Where people stopped watching</div><div style="font-size:13px;color:#93a0ab;margin-bottom:10px">Share of viewers still watching at each minute</div>
-        <div style="display:flex;align-items:flex-end;gap:6px;height:140px" role="img" aria-label="Viewer drop-off by minute"><sc-for list="{{ret}}" as="b" hint-placeholder-count="12"><div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><div class="bar" style="height:{{b.h}};background:linear-gradient(180deg,#5ef0c1,#123a2f);border-radius:6px 6px 2px 2px;animation-delay:{{b.d}}"></div></div></sc-for></div>
-        <div style="display:flex;gap:6px;margin-top:4px"><sc-for list="{{ret}}" as="b" hint-placeholder-count="12"><div style="flex:1;min-width:0;text-align:center;font-size:11px;color:#93a0ab">{{b.m}}</div></sc-for></div></div>
       <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
         <div class="card" style="flex:1 1 300px;min-width:0"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Views by platform</h2>
           <sc-for list="{{fbyPlat}}" as="c" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:120px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#5ef0c1;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:56px;text-align:right">{{c.n}}</div></div></sc-for></div>
-        <div class="card" style="flex:1 1 300px;min-width:0"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Top countries</h2>
-          <sc-for list="{{countries}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#c9a0ff;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:44px;text-align:right">{{c.n}}%</div></div></sc-for></div>
+        <sc-if value="{{hasCountries}}"><div class="card" style="flex:1 1 300px;min-width:0"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Top countries</h2>
+          <sc-for list="{{countries}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#c9a0ff;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:44px;text-align:right">{{c.n}}%</div></div></sc-for></div></sc-if>
       </div>
     </section>
     </sc-if>
@@ -600,11 +596,10 @@
       <div style="display:flex;flex-wrap:wrap;gap:10px"><sc-for list="{{homeStats}}" as="t" hint-placeholder-count="4"><div class="card" style="flex:1 1 200px;padding:14px 16px;border-radius:18px;--h:{{t.color}}"><div style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:12px;color:#93a0ab;text-transform:uppercase;letter-spacing:.8px">{{t.k}}</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px">{{t.v}}</div><div style="font-size:12px;color:{{t.color}}">{{t.note}}</div></div><div class="sp" aria-hidden="true"><sc-for list="{{t.spark}}" as="b" hint-placeholder-count="12"><i style="height:{{b.h}};background:{{t.color}};animation-delay:{{b.d}}"></i></sc-for></div></div></div></sc-for></div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px">
-        <div class="card" style="--h:#8fe6ff"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-family:Syne,sans-serif;font-size:20px">Listeners right now</h2><span style="font-size:12px;color:#8fe6ff"><span class="rdot" style="background:#8fe6ff"></span>live, sample</span></div>
-          <div class="mapw" style="margin-top:10px" aria-hidden="true"><sc-for list="{{mapDots}}" as="d" hint-placeholder-count="10"><i style="left:{{d.x}};top:{{d.y}};width:{{d.s}};height:{{d.s}};--c:{{d.c}};--h:{{d.c}};animation-delay:{{d.d}}"></i></sc-for></div>
-          <div style="margin-top:10px;max-height:170px;overflow:hidden"><sc-for list="{{pulseFeed}}" as="f" hint-placeholder-count="5"><div class="feedi" style="display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #151b22;animation-delay:{{f.d}}"><span style="width:8px;height:8px;border-radius:50%;background:{{f.c}};flex:none"></span><span style="flex:1;min-width:0"><b>{{f.who}}</b> <span style="color:#93a0ab">{{f.what}}</span></span></div></sc-for></div></div>
+        <div class="card" style="--h:#8fe6ff"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-family:Syne,sans-serif;font-size:20px">Where people listen</h2><span style="font-size:12px;color:#8fe6ff">from your imported reports</span></div>
+          <sc-if value="{{hasCountries}}"><div style="margin-top:10px"><sc-for list="{{countries}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#8fe6ff;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:44px;text-align:right">{{c.n}}%</div></div></sc-for></div></sc-if><sc-if value="{{noCountries}}"><div style="margin-top:10px;color:#93a0ab">No places yet. Upload a report that has a country column in Numbers and your top places show here.</div></sc-if></div>
 
-        <div class="card" style="--h:#ffd84a"><h2 style="margin:0 0 4px;font-family:Syne,sans-serif;font-size:20px">What to do next</h2><div style="color:#93a0ab;font-size:13px;margin-bottom:8px">Ranked by what should move your numbers most. Sample suggestions.</div>
+        <div class="card" style="--h:#ffd84a"><h2 style="margin:0 0 4px;font-family:Syne,sans-serif;font-size:20px">What to do next</h2><div style="color:#93a0ab;font-size:13px;margin-bottom:8px">Things worth doing next, based on what is set up so far.</div>
           <sc-for list="{{suggest}}" as="g" hint-placeholder-count="6"><div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #151b22"><span style="flex:none;width:66px;text-align:center;border:1px solid {{g.color}};color:{{g.color}};border-radius:999px;font-size:11px;padding:2px 0;letter-spacing:.6px">{{g.tag}}</span><div style="flex:1;min-width:0"><div style="font-weight:500">{{g.title}}</div><div style="font-size:12px;color:#93a0ab">{{g.why}}</div></div><button class="sec" onClick="{{g.go}}" style="min-height:34px;padding:4px 14px;flex:none">Go</button></div></sc-for></div>
       </div>
 
@@ -614,7 +609,7 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
         <div class="card" style="--h:#7dffb0"><h2 style="margin:0 0 4px;font-family:Syne,sans-serif;font-size:20px">Best day to release</h2><div style="color:#93a0ab;font-size:13px;margin-bottom:10px">New music lands on Fridays, so playlists see it first.</div>
           <div style="display:flex;gap:6px"><sc-for list="{{weekDays}}" as="d" hint-placeholder-count="7"><div style="flex:1;text-align:center;border:1px solid {{d.line}};background:{{d.bg}};border-radius:10px;padding:8px 0;font-size:12px;color:{{d.fg}}">{{d.n}}<div style="font-size:10px;margin-top:2px">{{d.tag}}</div></div></sc-for></div></div>
-        <div class="card" style="--h:#ff7ad9"><h2 style="margin:0 0 4px;font-family:Syne,sans-serif;font-size:20px">Posting streak</h2><div style="color:#93a0ab;font-size:13px;margin-bottom:10px">5 weeks in a row (sample). Keep it going.</div>
+        <div class="card" style="--h:#ff7ad9"><h2 style="margin:0 0 4px;font-family:Syne,sans-serif;font-size:20px">Posting streak</h2><div style="color:#93a0ab;font-size:13px;margin-bottom:10px">Posting streaks need your accounts connected through a login. That comes in a later update.</div>
           <div style="display:flex;align-items:flex-end;gap:6px;height:70px"><sc-for list="{{streak}}" as="b" hint-placeholder-count="8"><div class="bar" style="flex:1;height:{{b.h}};background:{{b.c}};border-radius:6px 6px 2px 2px;animation-delay:{{b.d}}"></div></sc-for></div></div>
         <div class="card" style="--h:#6aa8ff"><h2 style="margin:0 0 4px;font-family:Syne,sans-serif;font-size:20px">Prompt of the day</h2><div style="font-size:17px;font-family:Syne,sans-serif;margin:8px 0">{{promptText}}</div><button class="sec" onClick="{{nextPrompt}}" style="min-height:34px">Another one</button></div>
       </div>
@@ -627,7 +622,7 @@
     <!-- PROJECTS -->
     <sc-if value="{{isProjects}}" hint-placeholder-val="{{ false }}">
     <section style="display:flex;flex-direction:column;gap:18px;max-width:1080px">
-      <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div><h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:40px;line-height:1.05">Projects</h1><p style="margin:8px 0 0;color:#93a0ab;max-width:54ch">Everything you are making and everything you have released. Sample projects below.</p></div><button class="pri" onClick="{{newProject}}">+ New project</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div><h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:40px;line-height:1.05">Projects</h1><p style="margin:8px 0 0;color:#93a0ab;max-width:54ch">Everything you are making and everything you have released.</p></div><button class="pri" onClick="{{newProject}}">+ New project</button></div>
       <div role="group" aria-label="Filter" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{pFilter}}" as="f" hint-placeholder-count="4"><button class="chip" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="background:{{f.bg}};color:{{f.fg}};border-color:{{f.line}}">{{f.label}}</button></sc-for></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px"><sc-for list="{{pjList}}" as="p" hint-placeholder-count="4">
         <div class="card" style="--h:{{p.color}};padding:0">
@@ -641,7 +636,7 @@
             <div style="font-size:13px;color:#93a0ab">{{p.next}}</div>
             <div style="display:flex;align-items:center;gap:12px"><div class="sp" aria-hidden="true"><sc-for list="{{p.spark}}" as="b" hint-placeholder-count="12"><i style="height:{{b.h}};background:{{p.color}};animation-delay:{{b.d}}"></i></sc-for></div><div style="font-family:'JetBrains Mono',monospace;font-size:14px;flex:1">{{p.total}}</div><button class="pri" onClick="{{p.open}}" style="min-height:38px;padding:6px 18px;font-size:14px">{{p.btn}}</button></div>
           </div></div></sc-for></div>
-      <div class="card" style="--h:#ffd84a"><h2 style="margin:0 0 4px;font-family:Syne,sans-serif;font-size:20px">Release calendar</h2><div style="color:#93a0ab;font-size:13px;margin-bottom:10px">Pick a Friday. Doorman works backward from it and sets reminders. Sample ratings.</div>
+      <div class="card" style="--h:#ffd84a"><h2 style="margin:0 0 4px;font-family:Syne,sans-serif;font-size:20px">Release calendar</h2><div style="color:#93a0ab;font-size:13px;margin-bottom:10px">New music lands on Fridays. Pick one and Doorman puts it in your release plan.</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"><sc-for list="{{relDates}}" as="d" hint-placeholder-count="6"><button onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="text-align:left;border:1px solid {{d.line}};background:{{d.bg}};color:#e9edf0;border-radius:14px;padding:10px 12px"><div style="font-family:'JetBrains Mono',monospace">{{d.date}}</div><div style="font-size:12px;color:{{d.fg}}">{{d.tag}}</div></button></sc-for></div>
         <div style="margin-top:10px;color:#c9d1d8">{{relNote}}</div></div>
       <div><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Start something new</h2>
@@ -652,9 +647,9 @@
     <!-- CONNECTIONS -->
     <sc-if value="{{isConnect}}" hint-placeholder-val="{{ false }}">
     <section style="display:flex;flex-direction:column;gap:18px;max-width:1040px">
-      <div><h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:40px;line-height:1.05">Connections</h1><p style="margin:8px 0 0;color:#93a0ab;max-width:60ch">Connect once, use everywhere. Where a service has no direct link, Doorman hands over files or opens its page. Demo toggles.</p></div>
+      <div><h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:40px;line-height:1.05">Connections</h1><p style="margin:8px 0 0;color:#93a0ab;max-width:60ch">Your links, the tools you use and your report files, in one place. Live logins (YouTube first) come in a later update.</p></div>
       <div class="card" style="--h:#5ef0c1"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Numbers from</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px"><sc-for list="{{feeds}}" as="f" hint-placeholder-count="4"><button onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="text-align:left;border:1px solid {{f.line}};background:#0a0d11;color:#e9edf0;border-radius:16px;padding:12px 14px"><div style="display:flex;align-items:center;gap:8px"><span class="{{f.cls}}" style="width:10px;height:10px;border-radius:50%;background:{{f.dot}};--h:{{f.fg}}"></span><b>{{f.name}}</b></div><div style="font-size:12px;color:#93a0ab">{{f.note}}</div><div style="font-size:12px;color:{{f.fg}}">{{f.state}}</div></button></sc-for></div></div>
-      <div class="card" style="--h:#ff7ad9"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Social accounts</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"><sc-for list="{{socials}}" as="o" hint-placeholder-count="6"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="text-align:left;border:1px solid {{o.line}};background:#0a0d11;color:#e9edf0;border-radius:16px;padding:12px 14px"><div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:{{o.dot}}"></span><b>{{o.name}}</b></div><div style="font-family:'JetBrains Mono',monospace;font-size:18px">{{o.count}}</div><div style="font-size:12px;color:{{o.fg}}">{{o.state}}</div></button></sc-for></div></div>
+      <div class="card" style="--h:#ff7ad9"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Social accounts</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"><sc-for list="{{socials}}" as="o" hint-placeholder-count="6"><div style="border:1px solid {{o.line}};background:#0a0d11;border-radius:16px;padding:12px 14px"><div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:{{o.dot}}"></span><b>{{o.name}}</b></div><input aria-label="{{o.name}} link" placeholder="Paste your {{o.name}} link" value="{{o.val}}" onInput="{{o.edit}}" style="margin-top:8px;width:100%;background:#07090c;color:#e9edf0;border:1px solid #2f3b47;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:14px;min-height:38px"><div style="font-size:12px;color:{{o.fg}};margin-top:4px">{{o.state}}</div></div></sc-for></div></div>
       <div class="card" style="--h:#ffd84a"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Send music out with</h2><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{distros}}" as="o" hint-placeholder-count="4"><button class="chip" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background:{{o.bg}};color:{{o.fg}};border-color:{{o.line}}">{{o.label}}</button></sc-for></div></div>
       <div class="card" style="--h:#ff7ad9"><h2 style="margin:0 0 4px;font-family:Syne,sans-serif;font-size:20px">Editing and 3D apps</h2><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"><sc-for list="{{platforms}}" as="o" hint-placeholder-count="2"><button class="chip" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background:{{o.bg}};color:{{o.fg}};border-color:{{o.line}}">{{o.label}}</button></sc-for></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px"><sc-for list="{{apps}}" as="a" hint-placeholder-count="8"><div style="display:flex;align-items:center;gap:10px;border:1px solid {{a.line}};background:{{a.bg}};border-radius:14px;padding:10px 12px"><div style="flex:1;min-width:0"><b>{{a.name}}</b><div style="font-size:12px;color:#93a0ab">{{a.use}}</div></div><button class="chip" onClick="{{a.pick}}" style="background:{{a.btnBg}};color:{{a.btnFg}};border-color:{{a.btnLine}};min-height:34px;padding:4px 12px">{{a.label}}</button></div></sc-for></div></div>
@@ -667,18 +662,16 @@
     <section style="display:flex;flex-direction:column;gap:20px;max-width:1000px">
       <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between">
         <div style="flex:1 1 320px"><h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:38px;line-height:1.05">{{audTitle}}</h1>
-          <p style="margin:8px 0 0;color:#93a0ab;max-width:54ch">Everyone who signs up to hear from you, in one place. Numbers below are demo data.</p></div>
+          <p style="margin:8px 0 0;color:#93a0ab;max-width:54ch">Import your mailing list (a CSV from Mailchimp, Linktree, Substack or similar) and Doorman shows where your people are. It stays on this computer.</p></div>
         <div style="display:flex;padding-left:12px" aria-hidden="true"><sc-for list="{{faces}}" as="f" hint-placeholder-count="7"><div class="floaty" style="width:44px;height:44px;border-radius:50%;margin-left:-12px;border:2px solid #07080a;background:{{f.bg}};color:#07080a;font-weight:700;display:flex;align-items:center;justify-content:center;animation-delay:{{f.d}}">{{f.ch}}</div></sc-for></div>
       </div>
       <div class="card" style="padding:14px 18px;border-radius:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><label for="aud-name2" style="font-weight:700">What do you call them?</label><input id="aud-name2" value="{{audName}}" onInput="{{onName}}" style="flex:1 1 200px;min-width:0;background:#0a0c0f;color:#e9edf0;border:1px solid #2f3b47;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:15px;min-height:42px"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="pri" onClick="{{audImport}}">Import my list (CSV)</button><button class="sec" onClick="{{audClear}}">Remove it</button><span style="font-size:13px;color:#8fe6ff">{{statsMsg}}</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px"><sc-for list="{{audStats}}" as="t" hint-placeholder-count="4"><div class="card" style="flex:1 1 170px;padding:14px 16px;border-radius:18px"><div style="font-size:12px;color:#93a0ab;text-transform:uppercase;letter-spacing:.8px">{{t.k}}</div><div style="font-family:'JetBrains Mono',monospace;font-size:26px">{{t.v}}</div><div style="font-size:12px;color:#93a0ab">{{t.note}}</div></div></sc-for></div>
       <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
         <div class="card" style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px">
           <div><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Where they are</h2>
             <sc-for list="{{cities}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:96px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#8fe6ff;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:34px;text-align:right">{{c.n}}</div></div></sc-for></div>
-          <div><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Who they are</h2>
-            <sc-for list="{{ages}}" as="c" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:96px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#ff8a80;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:40px;text-align:right">{{c.n}}%</div></div></sc-for></div>
-          <div><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">How they found you</h2><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{sourcesIn}}" as="c" hint-placeholder-count="4"><span style="border:1px solid #2f3b47;border-radius:999px;padding:5px 12px;font-size:13px;color:#c9d1d8">{{c.name}} · {{c.n}}%</span></sc-for></div></div>
         </div>
         <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:12px">
           <h2 style="margin:0;font-family:Syne,sans-serif;font-size:20px">Release-day message</h2>
@@ -691,7 +684,7 @@
               <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="chip" onClick="{{d.approve}}" aria-pressed="{{d.on}}" style="background:{{d.btnBg}};color:#07080a;border-color:{{d.btnLine}};font-weight:700;min-height:36px">{{d.btn}}</button><button class="sec" onClick="{{noop}}" style="min-height:36px">Edit</button></div>
             </div>
           </sc-for>
-          <div style="font-size:13px;color:#93a0ab">Nothing sends until you approve it.</div>
+          <div style="font-size:13px;color:#93a0ab">Doorman never sends these. Copy one and send it yourself.</div>
         </div>
       </div>
       
@@ -702,8 +695,8 @@
     <sc-if value="{{isNumHub}}" hint-placeholder-val="{{ false }}">
     <section style="display:flex;flex-direction:column;gap:20px;max-width:1000px">
       <div>
-        <h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:38px;line-height:1.05">Your numbers</h1>
-        <p style="margin:8px 0 0;color:#93a0ab;max-width:58ch">Connect where your music lives and see every stream in one place. Demo numbers. Live data depends on what each service shares; where there is no direct link, upload the file it gives you.</p>
+        <h1 style="margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:38px;line-height:1.05">Your numbers</h1><div style="margin-top:6px;font-size:13px;color:#8fe6ff">{{statsMsg}}</div>
+        <p style="margin:8px 0 0;color:#93a0ab;max-width:58ch">Connect where your music lives and see every stream in one place. These are real numbers from the report files you upload. Each service has its own export; upload it and Doorman adds it up. Nothing is shown until you do.</p>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
         <sc-for list="{{feeds}}" as="f" hint-placeholder-count="4">
@@ -714,7 +707,7 @@
           </button>
         </sc-for>
       </div>
-      <sc-if value="{{noFeeds}}" hint-placeholder-val="{{ false }}"><div class="card" style="text-align:center;padding:36px"><div style="font-family:Syne,sans-serif;font-size:20px;font-weight:700">Connect a service to see your numbers</div><div style="color:#93a0ab;margin-top:4px">Tap any card above.</div></div></sc-if>
+      <sc-if value="{{noFeeds}}" hint-placeholder-val="{{ false }}"><div class="card" style="text-align:center;padding:36px"><div style="font-family:Syne,sans-serif;font-size:20px;font-weight:700">Connect a service to see your numbers</div><div style="color:#93a0ab;margin-top:4px">Tap a card above and choose the CSV file you exported from that service.</div></div></sc-if>
       <sc-if value="{{hasFeeds}}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;flex-wrap:wrap;gap:10px">
           <div class="card" style="flex:1 1 190px;padding:14px 16px;border-radius:18px"><div style="font-size:12px;color:#93a0ab;text-transform:uppercase;letter-spacing:.8px">Total streams</div><div style="font-family:'JetBrains Mono',monospace;font-size:30px">{{totalStreams}}</div><div style="font-size:12px;color:#8fe6ff">{{trend}}</div></div>
@@ -722,16 +715,14 @@
           <div class="card" style="flex:1 1 190px;padding:14px 16px;border-radius:18px"><div style="font-size:12px;color:#93a0ab;text-transform:uppercase;letter-spacing:.8px">Saves</div><div style="font-family:'JetBrains Mono',monospace;font-size:30px">{{saves}}</div><div style="font-size:12px;color:#93a0ab">playlists and library</div></div>
         </div>
         <div class="card">
-          <div style="font-weight:700;margin-bottom:8px">Streams, last 14 days</div>
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px"><div style="font-weight:700">Streams by day, from your files</div><button class="sec" onClick="{{clearStats}}" style="min-height:30px;padding:2px 12px;font-size:12px">Remove imported files</button></div>
           <div role="img" aria-label="Streams over 14 days" style="display:flex;align-items:flex-end;gap:6px;height:150px"><sc-for list="{{dayBars}}" as="b" hint-placeholder-count="14"><div class="bar" style="flex:1;min-width:0;height:{{b.h}};background:linear-gradient(180deg,#8fe6ff,#16323a);border-radius:6px 6px 2px 2px;animation-delay:{{b.d}}"></div></sc-for></div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
           <div class="card" style="flex:1 1 300px;min-width:0"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Streams by service</h2>
             <sc-for list="{{byService}}" as="c" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:{{c.color}};border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:56px;text-align:right">{{c.n}}</div></div></sc-for></div>
-          <div class="card" style="flex:1 1 300px;min-width:0"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Top countries</h2>
-            <sc-for list="{{countries}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#c9a0ff;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:44px;text-align:right">{{c.n}}%</div></div></sc-for></div>
-          <div class="card" style="flex:1 1 300px;min-width:0"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Who is listening</h2>
-            <sc-for list="{{demo}}" as="c" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#ffb454;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:44px;text-align:right">{{c.n}}%</div></div></sc-for></div>
+          <sc-if value="{{hasCountries}}"><div class="card" style="flex:1 1 300px;min-width:0"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Top countries</h2>
+            <sc-for list="{{countries}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#c9a0ff;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:44px;text-align:right">{{c.n}}%</div></div></sc-for></div></sc-if>
         </div>
       </sc-if>
     </section>
@@ -766,19 +757,14 @@
       <div style="display:flex;flex-wrap:wrap;gap:10px"><sc-for list="{{pStats}}" as="t" hint-placeholder-count="4"><div class="card" style="flex:1 1 190px;padding:14px 16px;border-radius:18px"><div style="font-size:12px;color:#93a0ab;text-transform:uppercase;letter-spacing:.8px">{{t.k}}</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px">{{t.v}}</div><div style="font-size:12px;color:#93a0ab">{{t.note}}</div></div></sc-for></div>
 
       <div class="card"><h2 style="margin:0 0 4px;font-family:Syne,sans-serif;font-size:20px">Your accounts</h2>
-        <div style="color:#93a0ab;font-size:13px;margin-bottom:12px">Connect each one and Doorman pulls in followers, streams and views. Demo numbers.</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"><sc-for list="{{socials}}" as="o" hint-placeholder-count="6"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="text-align:left;border:1px solid {{o.line}};background:#0a0d11;color:#e9edf0;border-radius:16px;padding:12px 14px;transition:transform .2s,border-color .25s"><div style="display:flex;align-items:center;gap:8px"><span class="{{o.cls}}" style="width:10px;height:10px;border-radius:50%;background:{{o.dot}};--h:{{o.color}}"></span><span style="font-weight:700">{{o.name}}</span></div><div style="font-family:'JetBrains Mono',monospace;font-size:20px;margin-top:4px">{{o.count}}</div><div style="font-size:12px;color:{{o.fg}}">{{o.state}}</div></button></sc-for></div></div>
+        <div style="color:#93a0ab;font-size:13px;margin-bottom:12px">Paste the link to each page you have. Doorman keeps them on your profile. Live follower counts need a login with each service, which comes in a later update.</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"><sc-for list="{{socials}}" as="o" hint-placeholder-count="6"><div style="border:1px solid {{o.line}};background:#0a0d11;border-radius:16px;padding:12px 14px"><div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:{{o.dot}}"></span><b>{{o.name}}</b></div><input aria-label="{{o.name}} link" placeholder="Paste your {{o.name}} link" value="{{o.val}}" onInput="{{o.edit}}" style="margin-top:8px;width:100%;background:#07090c;color:#e9edf0;border:1px solid #2f3b47;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:14px;min-height:38px"><div style="font-size:12px;color:{{o.fg}};margin-top:4px">{{o.state}}</div></div></sc-for></div></div>
 
       <div class="card"><h2 style="margin:0 0 4px;font-family:Syne,sans-serif;font-size:20px">Everything you have released</h2>
-        <div style="color:#93a0ab;font-size:13px;margin-bottom:8px">Sample projects, so you can see the layout. Real ones appear as you finish releases.</div>
+        <div style="color:#93a0ab;font-size:13px;margin-bottom:8px">Your projects and where each one stands.</div>
         <sc-for list="{{projects}}" as="p" hint-placeholder-count="4"><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #151b22"><div style="width:10px;height:38px;border-radius:5px;background:{{p.color}};flex:none"></div><div style="flex:1 1 190px;min-width:0"><div style="font-weight:700">{{p.name}}</div><div style="font-size:13px;color:#93a0ab">{{p.kind}} · {{p.where}}</div></div><div class="sp" aria-hidden="true"><sc-for list="{{p.spark}}" as="b" hint-placeholder-count="12"><i style="height:{{b.h}};background:{{p.color}};animation-delay:{{b.d}}"></i></sc-for></div><div style="text-align:right;width:84px"><div style="font-family:'JetBrains Mono',monospace;font-size:18px">{{p.total}}</div><div style="font-size:12px;color:#93a0ab">{{p.unit}}</div></div></div></sc-for></div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
-        <div class="card"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Top countries</h2>
-          <sc-for list="{{countries}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#c9a0ff;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:44px;text-align:right">{{c.n}}%</div></div></sc-for></div>
-        <div class="card"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Who they are</h2>
-          <sc-for list="{{demo}}" as="c" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#ffb454;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:44px;text-align:right">{{c.n}}%</div></div></sc-for></div>
-      </div>
+      <sc-if value="{{hasCountries}}"><div class="card"><h2 style="margin:0 0 10px;font-family:Syne,sans-serif;font-size:20px">Where people listen</h2><sc-for list="{{countries}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;margin-bottom:9px"><div style="width:110px;flex:none;color:#c9d1d8">{{c.name}}</div><div style="flex:1;min-width:0;height:10px;background:#151b22;border-radius:999px;overflow:hidden"><div class="grow" style="height:10px;width:{{c.w}};background:#c9a0ff;border-radius:999px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;width:44px;text-align:right">{{c.n}}%</div></div></sc-for></div></sc-if>
 
       <div class="card" style="--h:#7dffb0"><div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center">
         <div class="score" style="--p:{{score}}" role="img" aria-label="Visibility score {{score}} out of 100"><div><div style="font-family:'JetBrains Mono',monospace;font-size:38px;line-height:1">{{score}}</div><div style="font-size:12px;color:#93a0ab">out of 100</div></div></div>

@@ -93,7 +93,7 @@ export default function DesignApp({ extend }: { extend?: (C: any) => any }) {
   const [, bump] = useReducer((x: number) => x + 1, 0);
   const inst = useRef<any>(null);
   if (!inst.current) { const C = makeComponent(Base); const D = extend ? extend(C) : C; inst.current = new D({ accent: "#ff453a" }); }
-  useEffect(() => { inst.current._n = bump; return () => { inst.current._n = null; }; }, []);
+  useEffect(() => { inst.current._n = bump; bump(); return () => { inst.current._n = null; }; }, []);
   const root = useMemo(() => { const d = new DOMParser().parseFromString("<body>" + template + "</body>", "text/html"); return Array.from(d.body.childNodes); }, []);
   const vals = inst.current.renderVals();
   return <>{root.map((n, i) => render(n, [vals], "r" + i))}</>;
