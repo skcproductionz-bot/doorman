@@ -1,0 +1,12 @@
+[project]
+name = "doorman-worker"
+version = "0.1.0"
+description = "Turns a song into numbers, text and charts an AI can read. Only MIT, BSD, ISC or Apache tools."
+requires-python = ">=3.10"
+dependencies = ["numpy", "soundfile", "librosa", "pyloudnorm", "faster-whisper", "demucs", "opencv-python-headless", "open_clip_torch", "pillow"]
+[project.optional-dependencies]
+align = ["stable-ts"]
+beats = ["beat_this"]
+[project.scripts]
+songmap = "songmap.cli:main"
+videomap = "videomap.cli:main"
