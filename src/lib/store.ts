@@ -55,6 +55,12 @@ export function stage(s: Saved): { label: string; pct: number; next: string } {
   if (s.format && FILMS.includes(s.format)) return s.video?.status === "ready" ? { label: "Footage read", pct: 50, next: "Continue your film plan" } : s.video?.status === "reading" ? { label: "Reading footage", pct: 20, next: "Wait while Doorman reads it" } : { label: "Add your footage", pct: 5, next: "Add your footage to begin" };
   if (s.status === "reading") return { label: "Reading your song", pct: 10, next: "Wait a few minutes while Doorman reads it" };
   if (s.status === "failed") return { label: "Reading failed", pct: 0, next: "Upload the song again" };
+  const ui = s.ui as { screen?: string; unlocked?: number } | undefined;
+  if (ui?.screen && s.meaning?.status === "confirmed") {
+    const NAMES: Record<string, string> = { add: "Add music", song: "Your song", vision: "Your vision", footage: "Footage", plan: "Shot plan", make: "Make the video", release: "Release", audience: "Your audience", numbers: "Your numbers" };
+    const un = Math.max(ui.unlocked ?? 0, 2); const pct = Math.min(100, Math.round(((un + 1) / 9) * 100));
+    return { label: NAMES[ui.screen] ?? "In progress", pct: un >= 8 ? 100 : Math.min(pct, 95), next: "Continue: " + (NAMES[ui.screen] ?? "your project") };
+  }
   if (s.meaning?.status !== "confirmed") return { label: "Check lyrics and meaning", pct: 35, next: "Fix any wrong lyrics, then confirm what the song means" };
   if (Object.values(s.vision ?? {}).filter(Boolean).length < 6) return { label: "Lock your vision", pct: 65, next: "Answer the six vision questions" };
   return { label: "Plan ready", pct: 100, next: "Download your plan" };
