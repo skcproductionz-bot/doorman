@@ -1,9 +1,13 @@
 import type { TranscriptLine } from "./types";
 
-// Any speech-to-text service plugs in here. Keys come from server environment variables, never from the client.
-export interface TranscriptionProvider {
-  name: string;
-  transcribe(audio: ArrayBuffer, mime: string): Promise<TranscriptLine[]>;
+// Doorman runs its own open models through the Python worker (worker/songmap, worker/videomap).
+// No paid speech-to-text service and no API keys. The app calls the worker and reads its JSON.
+export interface SongWorker {
+  analyze(audioPath: string): Promise<{ lyrics: TranscriptLine[]; songmapJson: string }>;
+}
+
+export interface VideoWorker {
+  analyze(videoPath: string): Promise<{ videomapJson: string }>;
 }
 
 export interface MeaningProvider {
