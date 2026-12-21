@@ -24,6 +24,10 @@ const compact = (n: number) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, 
 const EXTRA = ["fstory", "goals", "picks", "fok", "mk", "subm", "vAppr", "viewName", "relDate", "distro", "outs", "appr", "audName", "tone", "apps", "partners", "platform", "pitched", "draft"];
 const FEEDS: [string, string, string, string][] = [["sp", "Spotify for Artists", "#1ed760", "Upload the CSV from Spotify for Artists"], ["am", "Apple Music for Artists", "#ff5e7d", "Upload the CSV from Apple Music for Artists"], ["yt", "YouTube Studio", "#ff453a", "Upload the CSV from YouTube Studio analytics"], ["dk", "DistroKid", "#8fe6ff", "Upload the stats CSV from DistroKid"]];
 const SOCIALS: [string, string, string, string][] = [["ig", "Instagram", "#ff7ad9", "instagram"], ["tt", "TikTok", "#8fe6ff", "tiktok"], ["yt", "YouTube", "#ff453a", "youtube"], ["sp", "Spotify", "#1ed760", "spotify"], ["am", "Apple Music", "#ff5e7d", "apple"], ["x", "X", "#e9edf0", "x"]];
+const SITES: Record<string, string> = { sp: "https://artists.spotify.com", am: "https://artists.apple.com", yt: "https://studio.youtube.com", dk: "https://distrokid.com", ig: "https://www.instagram.com", tt: "https://www.tiktok.com", x: "https://x.com", spo: "https://open.spotify.com", amo: "https://music.apple.com",
+  "Premiere Pro": "https://www.adobe.com/products/premiere.html", "DaVinci Resolve": "https://www.blackmagicdesign.com/products/davinciresolve", "After Effects": "https://www.adobe.com/products/aftereffects.html", Photoshop: "https://www.adobe.com/products/photoshop.html", Blender: "https://www.blender.org", Houdini: "https://www.sidefx.com", "Cinema 4D": "https://www.maxon.net/en/cinema-4d", ZBrush: "https://www.maxon.net/en/zbrush", CapCut: "https://www.capcut.com", LumaFusion: "https://luma-touch.com/lumafusion", iMovie: "https://www.apple.com/imovie/", Instagram: "https://www.instagram.com",
+  Higgsfield: "https://higgsfield.ai", Runway: "https://runwayml.com", "Other providers": "https://www.google.com/search?q=AI+video+generator", DistroKid: "https://distrokid.com", TuneCore: "https://www.tunecore.com", "CD Baby": "https://cdbaby.com", Other: "https://www.google.com/search?q=music+distributor" };
+const openSite = (url: string) => (e?: any) => { e?.stopPropagation?.(); window.open(url, "_blank"); };
 const j = (url: string, init?: RequestInit) => fetch(url, init).then((r) => r.json());
 const put = (url: string, body: unknown) => fetch(url, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
@@ -219,7 +223,7 @@ export default function extend(C: any) {
       // ---- real numbers: only from report files the artist imports ----
       const ST: Record<string, any> = R.stats || {};
       const onF = FEEDS.filter((f) => ST[f[0]]);
-      v.feeds = FEEDS.map((f) => { const d = ST[f[0]]; const on = !!d; return { name: f[1], note: f[3], on, dot: on ? f[2] : "#3a4654", cls: on ? "pulse" : "", line: on ? f[2] : "#1d2630", fg: on ? f[2] : "#93a0ab", state: on ? d.file + " · " + compact(d.total) + " · tap to replace" : "Tap to upload a report file", pick: () => this.importStats(f[0]) }; });
+      v.feeds = FEEDS.map((f) => { const d = ST[f[0]]; const on = !!d; return { name: f[1], note: f[3], on, dot: on ? f[2] : "#3a4654", cls: on ? "pulse" : "", line: on ? f[2] : "#1d2630", fg: on ? f[2] : "#93a0ab", state: on ? d.file + " · " + compact(d.total) + " · tap to replace" : "Tap to upload a report file", pick: () => this.importStats(f[0]), open: openSite(SITES[f[0]]) }; });
       v.hasFeeds = onF.length > 0; v.noFeeds = !v.hasFeeds;
       const dates = Array.from(new Set(onF.flatMap((f) => Object.keys(ST[f[0]].daily)))).sort().slice(-14);
       const series = dates.map((d) => onF.reduce((a, f) => a + (ST[f[0]].daily[d] || 0), 0));
@@ -254,8 +258,9 @@ export default function extend(C: any) {
       v.suggest = sug;
 
       // connections: links you type, not fake toggles
-      v.socials = SOCIALS.map((o) => { const val = (pr.links || {})[o[3]] || ""; const on = !!val; return { name: o[1], on, dot: on ? o[2] : "#3a4654", line: on ? o[2] : "#1d2630", fg: on ? o[2] : "#93a0ab", val, state: on ? "Link saved" : "Paste your link", edit: (e: any) => this.setLink(o[3], e.target.value) }; });
-      const using = (m: any) => ({ ...m, label: m.on ? "Using" : "I use this" });
+      v.socials = SOCIALS.map((o) => { const val = (pr.links || {})[o[3]] || ""; const on = !!val; return { name: o[1], on, dot: on ? o[2] : "#3a4654", line: on ? o[2] : "#1d2630", fg: on ? o[2] : "#93a0ab", val, state: on ? "Link saved" : "Paste your link", edit: (e: any) => this.setLink(o[3], e.target.value), open: openSite(o[0] === "sp" ? SITES.spo : o[0] === "am" ? SITES.amo : o[0] === "yt" ? "https://www.youtube.com" : SITES[o[0]]) }; });
+      const using = (m: any) => ({ ...m, label: m.on ? "Using" : "I use this", open: openSite(SITES[m.name] || "https://www.google.com/search?q=" + encodeURIComponent(m.name)) });
+      v.distroLinks = ["DistroKid", "TuneCore", "CD Baby", "Other"].map((n) => ({ name: n === "Other" ? "a distributor search" : n, open: openSite(SITES[n]) }));
       v.apps = (v.apps || []).map(using); v.partners = (v.partners || []).map(using);
 
       // audience: honest empty state until a list is imported
@@ -269,6 +274,8 @@ export default function extend(C: any) {
       const sel = (d: any) => ({ ...d, btn: "Copy message", btnBg: "#e9edf0", btnLine: "#e9edf0", line: "#1d2630", approve: () => this.copy(String(d.body).replace(" [link]", "")) });
       v.drafts = (v.drafts || []).map(sel); v.vdrafts = (v.vdrafts || []).map(sel);
 
+      v.hasAudio = !!(cur?.id && cur.status === "ready"); v.audioSrc = cur?.id ? "/api/songs/" + cur.id + "/media/song" : "";
+      v.hasVideo = !!(cur?.id && cur.video?.status === "ready"); v.videoSrc = cur?.id ? "/api/songs/" + cur.id + "/media/footage" : "";
       // make the video: real files
       const ready = !!(cur && cur.id && cur.status === "ready");
       const base = ready ? "/api/songs/" + cur.id + "/file/" : "";
