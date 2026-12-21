@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     strategy:
+      # Let the Mac and Windows builds finish on their own, so one failing doesn't cancel the other.
+      fail-fast: false
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -14,7 +16,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install
-      - run: npm run dist:mac
+      # Both Mac installers mount a disk named "Doorman" while they are made. Building them at the same time
+      # (and Spotlight indexing the disk) leaves it busy, so turn indexing off and build one chip type at a time.
+      - run: sudo mdutil -a -i off || true
+        if: runner.os == 'macOS'
+      - run: npm run dist:prep && npx electron-builder --mac dmg --arm64 --publish never && npx electron-builder --mac dmg --x64 --publish never
         if: runner.os == 'macOS'
       - run: npm run dist:win
         if: runner.os == 'Windows'

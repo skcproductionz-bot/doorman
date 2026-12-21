@@ -22,12 +22,38 @@ function shrink(file: File): Promise<string> {
 }
 const compact = (n: number) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(Math.round(n)));
 const EXTRA = ["fstory", "goals", "picks", "fok", "mk", "subm", "vAppr", "viewName", "relDate", "distro", "outs", "appr", "audName", "tone", "apps", "partners", "platform", "pitched", "draft"];
-const FEEDS: [string, string, string, string][] = [["sp", "Spotify for Artists", "#1ed760", "Upload the CSV from Spotify for Artists"], ["am", "Apple Music for Artists", "#ff5e7d", "Upload the CSV from Apple Music for Artists"], ["yt", "YouTube Studio", "#ff453a", "Upload the CSV from YouTube Studio analytics"], ["dk", "DistroKid", "#8fe6ff", "Upload the stats CSV from DistroKid"]];
-const SOCIALS: [string, string, string, string][] = [["ig", "Instagram", "#ff7ad9", "instagram"], ["tt", "TikTok", "#8fe6ff", "tiktok"], ["yt", "YouTube", "#ff453a", "youtube"], ["sp", "Spotify", "#1ed760", "spotify"], ["am", "Apple Music", "#ff5e7d", "apple"], ["x", "X", "#e9edf0", "x"]];
-const SITES: Record<string, string> = { sp: "https://artists.spotify.com", am: "https://artists.apple.com", yt: "https://studio.youtube.com", dk: "https://distrokid.com", ig: "https://www.instagram.com", tt: "https://www.tiktok.com", x: "https://x.com", spo: "https://open.spotify.com", amo: "https://music.apple.com",
-  "Premiere Pro": "https://www.adobe.com/products/premiere.html", "DaVinci Resolve": "https://www.blackmagicdesign.com/products/davinciresolve", "After Effects": "https://www.adobe.com/products/aftereffects.html", Photoshop: "https://www.adobe.com/products/photoshop.html", Blender: "https://www.blender.org", Houdini: "https://www.sidefx.com", "Cinema 4D": "https://www.maxon.net/en/cinema-4d", ZBrush: "https://www.maxon.net/en/zbrush", CapCut: "https://www.capcut.com", LumaFusion: "https://luma-touch.com/lumafusion", iMovie: "https://www.apple.com/imovie/", Instagram: "https://www.instagram.com",
-  Higgsfield: "https://higgsfield.ai", Runway: "https://runwayml.com", "Other providers": "https://www.google.com/search?q=AI+video+generator", DistroKid: "https://distrokid.com", TuneCore: "https://www.tunecore.com", "CD Baby": "https://cdbaby.com", Other: "https://www.google.com/search?q=music+distributor" };
-const openSite = (url: string) => (e?: any) => { e?.stopPropagation?.(); window.open(url, "_blank"); };
+// Report sources: [key, name, color, how to get the report, official site]. None of these offers a live login to apps like Doorman,
+// so the honest flow is: open the official site, download the report there, upload it here.
+const FEEDS: [string, string, string, string, string][] = [
+  ["sp", "Spotify for Artists", "#1ed760", "Sign in, download your stats as a CSV, then upload it here", "https://artists.spotify.com/"],
+  ["am", "Apple Music for Artists", "#ff5e7d", "Sign in, export your stats as a CSV, then upload it here", "https://artists.apple.com/"],
+  ["yt", "YouTube Studio", "#ff453a", "Open Analytics, export the report as a CSV, then upload it here", "https://studio.youtube.com/"],
+  ["dk", "DistroKid", "#8fe6ff", "Open your bank or stats page, download the CSV, then upload it here", "https://distrokid.com/"],
+];
+// Social accounts: [key, name, color, profile link key, official site, domains a saved link may point to].
+const SOCIALS: [string, string, string, string, string, string[]][] = [
+  ["ig", "Instagram", "#ff7ad9", "instagram", "https://www.instagram.com/", ["instagram.com"]],
+  ["tt", "TikTok", "#8fe6ff", "tiktok", "https://www.tiktok.com/", ["tiktok.com"]],
+  ["yt", "YouTube", "#ff453a", "youtube", "https://www.youtube.com/", ["youtube.com", "youtu.be"]],
+  ["sp", "Spotify", "#1ed760", "spotify", "https://open.spotify.com/", ["spotify.com"]],
+  ["am", "Apple Music", "#ff5e7d", "apple", "https://music.apple.com/", ["music.apple.com"]],
+  ["x", "X", "#e9edf0", "x", "https://x.com/", ["x.com", "twitter.com"]],
+];
+// Official sites for the tools and distributors the design lists.
+const SITES: Record<string, string> = {
+  DistroKid: "https://distrokid.com/", TuneCore: "https://www.tunecore.com/", "CD Baby": "https://cdbaby.com/",
+  "Premiere Pro": "https://www.adobe.com/products/premiere.html", "DaVinci Resolve": "https://www.blackmagicdesign.com/products/davinciresolve",
+  "After Effects": "https://www.adobe.com/products/aftereffects.html", Photoshop: "https://www.adobe.com/products/photoshop.html",
+  Blender: "https://www.blender.org/", Houdini: "https://www.sidefx.com/products/houdini/", "Cinema 4D": "https://www.maxon.net/en/cinema-4d", ZBrush: "https://www.maxon.net/en/zbrush",
+  CapCut: "https://www.capcut.com/", LumaFusion: "https://luma-touch.com/", iMovie: "https://www.apple.com/imovie/", Instagram: "https://www.instagram.com/",
+  Higgsfield: "https://higgsfield.ai/", Runway: "https://runwayml.com/",
+};
+// Opens a page in the artist's own browser (the desktop app hands https links to the system browser).
+function openSite(url: string) { if (/^https:\/\//.test(url)) window.open(url, "_blank", "noopener,noreferrer"); }
+// A link the artist saved is only opened when it is https and on that service's own domain.
+function ownLink(val: string, domains: string[]): string | null {
+  try { const u = new URL(val.trim()); const h = u.hostname.toLowerCase(); return u.protocol === "https:" && domains.some((d) => h === d || h.endsWith("." + d)) ? u.href : null; } catch { return null; }
+}
 const j = (url: string, init?: RequestInit) => fetch(url, init).then((r) => r.json());
 const put = (url: string, body: unknown) => fetch(url, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
@@ -103,7 +129,7 @@ export default function extend(C: any) {
       }, 600);
     }
     async load(id: string, restore = false) {
-      const d = await j("/api/songs/" + id); this.real.cur = d;
+      const d = await j("/api/songs/" + id); if (this.real.cur?.id !== id) this.real.mediaErr = {}; this.real.cur = d;
       if (restore) {
         const ui = d.ui || {};
         super.setState({ area: "project", kind: FILM.includes(d.format) ? "film" : "music", size: d.format || "Single", added: true, screen: ui.screen || "add", unlocked: ui.unlocked || 0, read: d.meaning?.status === "confirmed" ? "ok" : "none", v: { ...BLANK, ...(d.vision || {}) }, over: ui.over || {}, edit: ui.edit || "online", clips: d.video?.status === "ready", ...(ui.extra || {}), tick: (this.state.tick || 0) + 1 });
@@ -157,6 +183,18 @@ export default function extend(C: any) {
       v.meta = [{ k: "Based in", v: S.pcity || "add your city" }, { k: "Works in", v: Object.keys(S.roles || {}).filter((r) => S.roles[r]).join(", ") || "pick a role above" }];
 
       v.pStats = [{ k: "Plays and views", v: "113.9K", note: "demo, connect accounts" }, v.pStats?.[1], { k: "Monthly listeners", v: "14.2K", note: "demo" }, { k: "Projects", v: String(R.list.length), note: R.list.filter((q: any) => q.pct >= 100).length + " with a plan" }].filter(Boolean);
+
+      // preview: play your own track and footage from inside the project
+      const md = cur?.id ? (cur.media || {}) : {}; const ME = (R.mediaErr || {}) as Record<string, string>;
+      v.songSrc = md.song ? "/api/songs/" + cur.id + "/media/song?v=" + encodeURIComponent(md.song) : "";
+      v.videoSrc = md.footage ? "/api/songs/" + cur.id + "/media/footage?v=" + encodeURIComponent((cur.video?.name || "") + md.footage) : "";
+      v.noVideoSrc = !v.videoSrc; v.songName = cur?.name || ""; v.videoName = cur?.video?.name || "Your footage";
+      const onAdd = S.screen === "add";
+      v.addSong = !!v.songSrc && onAdd && !FILM.includes(S.size);
+      v.dockSong = !!v.songSrc && !onAdd; v.dockVideo = !!v.videoSrc && !(onAdd && FILM.includes(S.size)); v.dockOn = S.area === "project" && (v.dockSong || v.dockVideo);
+      const bad = (k: string, what: string) => () => { if (ME[k]) return; this.real.mediaErr = { ...ME, [k]: "This " + what + " file type can't play inside Doorman. It can still be read." }; this._n?.(); };
+      v.songErr = bad("song", "track"); v.videoErr = bad("video", "video");
+      v.previewMsg = [ME.song, ME.video].filter(Boolean).join(" ");
 
       // project header
       if (cur && S.area === "project") { v.projectName = cur.name; v.projectLine = (cur.format || S.size) + " · " + (cur.status === "reading" ? "reading" : "in progress"); }
@@ -223,7 +261,7 @@ export default function extend(C: any) {
       // ---- real numbers: only from report files the artist imports ----
       const ST: Record<string, any> = R.stats || {};
       const onF = FEEDS.filter((f) => ST[f[0]]);
-      v.feeds = FEEDS.map((f) => { const d = ST[f[0]]; const on = !!d; return { name: f[1], note: f[3], on, dot: on ? f[2] : "#3a4654", cls: on ? "pulse" : "", line: on ? f[2] : "#1d2630", fg: on ? f[2] : "#93a0ab", state: on ? d.file + " · " + compact(d.total) + " · tap to replace" : "Tap to upload a report file", pick: () => this.importStats(f[0]), open: openSite(SITES[f[0]]) }; });
+      v.feeds = FEEDS.map((f) => { const d = ST[f[0]]; const on = !!d; return { name: f[1], note: f[3], on, dot: on ? f[2] : "#3a4654", cls: on ? "pulse" : "", line: on ? f[2] : "#1d2630", fg: on ? f[2] : "#93a0ab", state: on ? "Report added: " + d.file + " · " + compact(d.total) : "Not connected. No report added yet.", pick: () => this.importStats(f[0]), pickLabel: on ? "Replace report" : "Upload report", open: () => openSite(f[4]), openLabel: "Open " + f[1] }; });
       v.hasFeeds = onF.length > 0; v.noFeeds = !v.hasFeeds;
       const dates = Array.from(new Set(onF.flatMap((f) => Object.keys(ST[f[0]].daily)))).sort().slice(-14);
       const series = dates.map((d) => onF.reduce((a, f) => a + (ST[f[0]].daily[d] || 0), 0));
@@ -258,10 +296,11 @@ export default function extend(C: any) {
       v.suggest = sug;
 
       // connections: links you type, not fake toggles
-      v.socials = SOCIALS.map((o) => { const val = (pr.links || {})[o[3]] || ""; const on = !!val; return { name: o[1], on, dot: on ? o[2] : "#3a4654", line: on ? o[2] : "#1d2630", fg: on ? o[2] : "#93a0ab", val, state: on ? "Link saved" : "Paste your link", edit: (e: any) => this.setLink(o[3], e.target.value), open: openSite(o[0] === "sp" ? SITES.spo : o[0] === "am" ? SITES.amo : o[0] === "yt" ? "https://www.youtube.com" : SITES[o[0]]) }; });
-      const using = (m: any) => ({ ...m, label: m.on ? "Using" : "I use this", open: openSite(SITES[m.name] || "https://www.google.com/search?q=" + encodeURIComponent(m.name)) });
-      v.distroLinks = ["DistroKid", "TuneCore", "CD Baby", "Other"].map((n) => ({ name: n === "Other" ? "a distributor search" : n, open: openSite(SITES[n]) }));
-      v.apps = (v.apps || []).map(using); v.partners = (v.partners || []).map(using);
+      v.socials = SOCIALS.map((o) => { const val = (pr.links || {})[o[3]] || ""; const on = !!val; const mine = ownLink(val, o[5]); return { name: o[1], on, dot: on ? o[2] : "#3a4654", line: on ? o[2] : "#1d2630", fg: on ? o[2] : "#93a0ab", val, state: on ? (mine ? "Link saved (not a login)" : "Link saved, but it isn't a " + o[1] + " address") : "Not connected. Paste your profile link.", edit: (e: any) => this.setLink(o[3], e.target.value), open: () => openSite(mine || o[4]), openLabel: mine ? "Open your page" : "Open " + o[1] }; });
+      const dUrl = S.distro ? SITES[S.distro] : ""; v.distroUrl = dUrl || ""; v.openDistro = () => dUrl && openSite(dUrl); v.openDistroLabel = S.distro ? "Open " + S.distro : "";
+      const using = (m: any) => ({ ...m, label: m.on ? "Using" : "I use this" });
+      const site = (m: any) => ({ ...m, open: () => openSite(SITES[m.name] || "") });
+      v.apps = (v.apps || []).filter((m: any) => SITES[m.name]).map(using).map(site); v.partners = (v.partners || []).filter((m: any) => SITES[m.name]).map(using).map(site);
 
       // audience: honest empty state until a list is imported
       const A = ST.aud; v.hasAud = !!A; v.noAud = !A;
@@ -274,8 +313,6 @@ export default function extend(C: any) {
       const sel = (d: any) => ({ ...d, btn: "Copy message", btnBg: "#e9edf0", btnLine: "#e9edf0", line: "#1d2630", approve: () => this.copy(String(d.body).replace(" [link]", "")) });
       v.drafts = (v.drafts || []).map(sel); v.vdrafts = (v.vdrafts || []).map(sel);
 
-      v.hasAudio = !!(cur?.id && cur.status === "ready"); v.audioSrc = cur?.id ? "/api/songs/" + cur.id + "/media/song" : "";
-      v.hasVideo = !!(cur?.id && cur.video?.status === "ready"); v.videoSrc = cur?.id ? "/api/songs/" + cur.id + "/media/footage" : "";
       // make the video: real files
       const ready = !!(cur && cur.id && cur.status === "ready");
       const base = ready ? "/api/songs/" + cur.id + "/file/" : "";
