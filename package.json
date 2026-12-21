@@ -15,16 +15,16 @@
   "dependencies": {
     "next": "^15.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0"
   },
   "devDependencies": {
     "typescript": "^5.6.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "electron": "^33.0.0",
-    "electron-builder": "^25.0.0",
-    "ffmpeg-static": "^5.2.0",
-    "ffprobe-static": "^3.1.0"
+    "electron-builder": "^25.0.0"
   },
   "description": "Doorman: an AI production director for artists",
   "author": "Doorman",
@@ -74,10 +74,12 @@
         }
       ],
       "category": "public.app-category.music",
-      "identity": null
+      "identity": null,
+      "icon": "build/icon.png"
     },
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "build/icon.png"
     },
     "dmg": {
       "title": "Doorman"
