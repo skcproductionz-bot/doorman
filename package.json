@@ -1,8 +1,86 @@
 {
   "name": "doorman",
   "private": true,
-  "version": "0.0.1",
-  "scripts": { "dev": "next dev", "build": "next build", "typecheck": "tsc --noEmit" },
-  "dependencies": { "next": "^15.0.0", "react": "^19.0.0", "react-dom": "^19.0.0" },
-  "devDependencies": { "typescript": "^5.6.0", "@types/node": "^22.0.0", "@types/react": "^19.0.0" }
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "start": "next start",
+    "dist:prep": "next build && node electron/prep.js",
+    "dist:mac": "npm run dist:prep && electron-builder --mac --publish never",
+    "dist:win": "npm run dist:prep && electron-builder --win --publish never",
+    "app": "npm run dist:prep && electron ."
+  },
+  "dependencies": {
+    "next": "^15.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0",
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0"
+  },
+  "description": "Doorman: an AI production director for artists",
+  "author": "Doorman",
+  "main": "electron/main.js",
+  "build": {
+    "appId": "app.doorman.desktop",
+    "productName": "Doorman",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "node_modules/ffmpeg-static/**",
+      "node_modules/ffprobe-static/**"
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**",
+      "node_modules/ffprobe-static/**"
+    ],
+    "extraResources": [
+      {
+        "from": ".next/standalone",
+        "to": "server",
+        "filter": [
+          "**/*",
+          "!data/**",
+          "!worker/**"
+        ]
+      },
+      {
+        "from": "worker",
+        "to": "worker",
+        "filter": [
+          "**/*",
+          "!**/__pycache__/**"
+        ]
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.music",
+      "identity": null
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "dmg": {
+      "title": "Doorman"
+    }
+  }
 }

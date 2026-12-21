@@ -3,7 +3,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 
-export const DATA = path.join(process.cwd(), "data");
+export const DATA = process.env.DOORMAN_DATA || path.join(process.cwd(), "data");
 export const dirOf = (id: string) => path.join(DATA, id.replace(/[^a-z0-9]/gi, ""));
 
 export type Saved = {
@@ -30,7 +30,7 @@ export function startAnalysis(name: string, bytes: Buffer, format = "Single"): s
   const file = path.join(dir, "song" + (path.extname(name) || ".mp3")); fs.writeFileSync(file, bytes);
   write({ id, name, status: "reading", format });
   const py = process.env.DOORMAN_PY || "python3";
-  const worker = path.join(process.cwd(), "worker");
+  const worker = (process.env.DOORMAN_WORKER || path.join(process.cwd(), "worker"));
   const p = spawn(py, ["-m", "songmap.cli", "analyze", file, "--out", path.join(dir, "out")], { env: { ...process.env, PYTHONPATH: worker } });
   let err = ""; p.stderr.on("data", (d) => (err += d)); 
   p.on("close", (code) => {
@@ -89,7 +89,7 @@ export function startVideo(id: string, name: string, bytes: Buffer) {
   const dir = dirOf(id); const file = path.join(dir, "footage" + (path.extname(name) || ".mp4"));
   fs.writeFileSync(file, bytes);
   const s0 = read(id)!; write({ ...s0, video: { name, status: "reading" } });
-  const py = process.env.DOORMAN_PY || "python3"; const env = { ...process.env, PYTHONPATH: path.join(process.cwd(), "worker") };
+  const py = process.env.DOORMAN_PY || "python3"; const env = { ...process.env, PYTHONPATH: (process.env.DOORMAN_WORKER || path.join(process.cwd(), "worker")) };
   const out = path.join(dir, "vout"); let err = "";
   const p = spawn(py, ["-m", "videomap.cli", "analyze", file, "--out", out], { env });
   p.stderr.on("data", (d) => (err += d));
